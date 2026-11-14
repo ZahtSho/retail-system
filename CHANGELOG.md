@@ -29,6 +29,8 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Changed
 
+- El checkout valida el carrito antes de abrir la transacción y redondea el total de la venta a 2 decimales.
+- `SalesService` recibe sus repositorios por el constructor (opcionales, con valores por defecto).
 - Backend reorganizado en `backend/src/` con namespaces `Retail\`.
 - Frontend reorganizado por funcionalidad en `frontend/features/<modulo>/`.
 - Código compartido del frontend movido a `frontend/shared/`.
