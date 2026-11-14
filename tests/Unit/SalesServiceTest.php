@@ -9,6 +9,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Retail\Exceptions\NotFoundException;
+use Retail\Exceptions\UnauthorizedException;
 use Retail\Exceptions\ValidationException;
 use Retail\Repositories\IncomeRepository;
 use Retail\Repositories\ProductRepository;
@@ -98,6 +99,7 @@ final class SalesServiceTest extends TestCase
         $this->ventas->method('findById')->willReturn(['id' => 7]);
         $this->facturas->method('generar')->willThrowException(new RuntimeException('fallo de factura'));
 
+        $this->pdo->method('inTransaction')->willReturn(true);
         $this->pdo->expects($this->once())->method('beginTransaction');
         $this->pdo->expects($this->once())->method('rollBack');
         $this->pdo->expects($this->never())->method('commit');
@@ -111,6 +113,7 @@ final class SalesServiceTest extends TestCase
         $this->productos->method('verificarDisponibilidad')
             ->willThrowException(new ValidationException('Stock insuficiente para Pepsi 500ml'));
 
+        $this->pdo->method('inTransaction')->willReturn(true);
         $this->pdo->expects($this->once())->method('rollBack');
         $this->pdo->expects($this->never())->method('commit');
         $this->ventas->expects($this->never())->method('create');
@@ -118,6 +121,27 @@ final class SalesServiceTest extends TestCase
 
         $this->expectException(ValidationException::class);
         $this->servicio()->checkout([['producto_id' => 1, 'cantidad' => 99]], 'Efectivo', 3);
+    }
+
+    public function testNoIntentaRollbackSiLaTransaccionYaNoEstaActiva(): void
+    {
+        $this->productos->method('verificarDisponibilidad')
+            ->willThrowException(new ValidationException('Stock insuficiente para Pepsi 500ml'));
+
+        $this->pdo->method('inTransaction')->willReturn(false);
+        $this->pdo->expects($this->never())->method('rollBack');
+
+        $this->expectException(ValidationException::class);
+        $this->servicio()->checkout([['producto_id' => 1, 'cantidad' => 99]], 'Efectivo', 3);
+    }
+
+    public function testCajeroInvalidoSeRechazaConUnauthorizedSinAbrirTransaccion(): void
+    {
+        $this->pdo->expects($this->never())->method('beginTransaction');
+
+        $this->expectException(UnauthorizedException::class);
+        $this->expectExceptionMessage('El cajero de la sesión no es válido');
+        $this->servicio()->checkout([['producto_id' => 1, 'cantidad' => 1]], 'Efectivo', 0);
     }
 
     public function testMetodoDePagoInvalidoNoAbreTransaccion(): void
