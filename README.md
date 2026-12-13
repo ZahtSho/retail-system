@@ -54,25 +54,49 @@ retail-system/
 
 ## Puesta en marcha
 
-1. Copiar `.env.example` a `.env` y ajustar las credenciales de MySQL.
+1. Copiar `.env.example` a `.env` y ajustar las credenciales de MySQL (y `DB_PORT` si no es `3306`).
 2. Crear la base de datos y cargar los scripts:
 
+   **En CMD / Git Bash:**
    ```bash
-   mysql -u root -p < database/schema.sql
-   mysql -u root -p < database/seed.sql
+   mysql -u root -p --default-character-set=utf8mb4 < database/schema.sql
+   mysql -u root -p --default-character-set=utf8mb4 < database/seed.sql
    ```
 
-3. Servir el backend (desarrollo):
+   **En PowerShell:**
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root -P 3306 --default-character-set=utf8mb4 -e "SOURCE database/schema.sql;"
+   C:\xampp\mysql\bin\mysql.exe -u root -P 3306 --default-character-set=utf8mb4 -e "SOURCE database/seed.sql;"
+   ```
+   *(Si tu usuario `root` tiene contraseña agrega `-p`, y si usas otro puerto cambia `3306` por tu puerto, por ejemplo `3308`.)*
+
+3. Levantar servidor en Backend API PHP (Terminal 1):
 
    ```bash
-   php -S localhost:8000 -t backend/public backend/public/router.php
+   /c/xampp/php/php.exe -S 0.0.0.0:8000 -t backend/public backend/public/router.php
    ```
 
-4. Abrir `frontend/index.html` desde un servidor web (Apache/XAMPP o
-   `php -S`) para que los módulos ES y `fetch()` funcionen.
+   ```powershell
+   C:\xampp\php\php.exe -S 0.0.0.0:8000 -t backend/public backend/public/router.php
+   ```
 
-En producción, el document root de Apache debe apuntar a `backend/public/`.
-El frontend se sirve como archivos estáticos.
+4. Levantar servidor en Frontend Web (Terminal 2):
+
+   ```bash
+   /c/xampp/php/php.exe -S 0.0.0.0:8080 -t frontend
+   ```
+
+   ```powershell
+   C:\xampp\php\php.exe -S 0.0.0.0:8080 -t frontend
+   ```
+
+5. Verificar que la API responde y compartir la URL (en **PowerShell**):
+
+   ```powershell
+   Invoke-RestMethod "http://<TU_IP_LAN>:8000/api/ping"
+   ```
+   *(Obtén `<TU_IP_LAN>` ejecutando `ipconfig`. Si otro equipo en la misma red no puede entrar, habilita los puertos `8080` y `8000` en el Firewall de Windows.)*
+
 
 ## Docker para demo en LAN
 
