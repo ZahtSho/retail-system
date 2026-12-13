@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Ventas</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-page="sales">
+  <div style="display:flex; height:100%; width:100%;">
+    <div data-component="sidebar"></div>
+
+    <div class="main-content">
+      <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+
+      <header class="page-header">
+        <div>
+          <div class="page-eyebrow">Operaciones y caja</div>
+          <h1 class="page-title">Punto de <span>Venta</span></h1>
+          <p class="page-subtitle">Busca productos por nombre o código de barras y registra la venta en segundos.</p>
+        </div>
+      </header>
+
+      <div class="toolbar-card">
+        <div class="toolbar-row">
+          <label class="search-field">
+            <i data-lucide="search"></i>
+            <input type="search" id="searchProduct" placeholder="Busca por nombre o código de barras..." autocomplete="off">
+          </label>
+          <button class="btn-secondary" id="scanBarcodeBtn" type="button">
+            <i data-lucide="scan-line"></i>
+            Escanear código
+          </button>
+        </div>
+      </div>
+
+      <div class="pos-layout">
+        <section class="panel pos-panel" aria-labelledby="pos-products-title">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <span class="pos-heading-icon pos-heading-icon-blue"><i data-lucide="package"></i></span>
+              <div>
+                <h2 class="panel-title" id="pos-products-title">Productos disponibles</h2>
+                <p class="pos-panel-subtitle">Selecciona un producto para agregarlo al carrito</p>
+              </div>
+            </div>
+            <span class="badge badge-info" id="productsCount">0 artículos</span>
+          </div>
+          <div id="productsList" class="pos-products-list">
+            <div class="pos-empty">
+              <i data-lucide="package-search"></i>
+              <strong>Cargando productos...</strong>
+              <span>Espera un momento mientras consultamos el inventario.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel pos-panel pos-cart-panel" aria-labelledby="pos-cart-title">
+          <div class="panel-header pos-cart-header">
+            <div class="panel-heading">
+              <span class="pos-heading-icon pos-heading-icon-orange"><i data-lucide="shopping-cart"></i></span>
+              <div>
+                <h2 class="panel-title" id="pos-cart-title">Carrito de venta</h2>
+                <p class="pos-panel-subtitle">Revisa cantidades antes de cobrar</p>
+              </div>
+            </div>
+            <span class="badge badge-warning" id="cartCount">0 ítems</span>
+          </div>
+
+          <div class="table-scroll pos-cart-scroll">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Cant.</th>
+                  <th>Precio</th>
+                  <th>Subtotal</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="cartTable">
+                <tr>
+                  <td colspan="5" class="empty-cell">El carrito está vacío</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pos-cart-footer">
+            <div class="pos-total-block">
+              <span class="pos-total-label">Total a pagar</span>
+              <div class="pos-total">S/ <span id="cartTotal">0.00</span></div>
+            </div>
+            <button class="btn-primary" id="checkoutBtn" type="button">
+              <i data-lucide="credit-card"></i>
+              Proceder al pago
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="modal">
+    <div class="modal-content modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-icon"><i data-lucide="wallet"></i></span>
+          <div>
+            <h2 class="modal-title">Procesar pago</h2>
+            <p class="modal-subtitle">Selecciona el método de pago y confirma la venta.</p>
+          </div>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="paymentModal" aria-label="Cerrar ventana">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">Resumen del carrito</div>
+          <div id="paymentSummary" class="payment-summary"></div>
+          <div class="payment-summary-total">
+            <span>Total a cobrar</span>
+            <strong id="paymentTotal">S/ 0.00</strong>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="paymentMethod">Método de pago</label>
+          <select id="paymentMethod">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Yape">Yape</option>
+            <option value="Plin">Plin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" type="button" data-close-modal="paymentModal">Cancelar</button>
+        <button class="btn-primary" id="confirmPaymentBtn" type="button">
+          <i data-lucide="check-circle-2"></i>
+          Confirmar pago
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/js/load-component.js" type="module"></script>
+  <script type="module" src="../../shared/js/modal.js"></script>
+  <script type="module" src="./sales.js"></script>
+</body>
+</html>

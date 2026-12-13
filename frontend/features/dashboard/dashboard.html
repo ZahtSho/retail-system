@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Panel Principal</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-page="dashboard">
+  <div style="display:flex; height:100%; width:100%;">
+    <div data-component="sidebar"></div>
+
+    <div class="main-content dashboard-page">
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menú"><i data-lucide="menu"></i></button>
+
+      <header class="page-header">
+        <div>
+          <div class="page-eyebrow">Panel principal</div>
+          <h1 class="page-title">Bienvenido a <span>Planet Color</span></h1>
+          <p class="page-subtitle">Resumen general de inventario, existencias y alertas del almacén.</p>
+        </div>
+      </header>
+
+      <section class="stats-grid" id="statsCards" aria-label="Resumen de inventario">
+        <article class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Total de Productos</span>
+            <span class="stat-icon stat-icon-blue"><i data-lucide="package"></i></span>
+          </div>
+          <div class="stat-value" id="totalProducts">—</div>
+          <p class="stat-hint">Artículos activos en catálogo</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Stock Total</span>
+            <span class="stat-icon stat-icon-blue"><i data-lucide="layers"></i></span>
+          </div>
+          <div class="stat-value" id="totalStock">—</div>
+          <p class="stat-hint">Unidades disponibles en tienda</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-card-top">
+            <span class="stat-label">Valor en Almacén</span>
+            <span class="stat-icon stat-icon-peach"><i data-lucide="wallet"></i></span>
+          </div>
+          <div class="stat-value" id="inventoryValue">—</div>
+          <p class="stat-hint">Valorizado a precio de venta</p>
+        </article>
+      </section>
+
+      <section class="panel panel-warning" aria-labelledby="lowStockTitle">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <span class="panel-icon"><i data-lucide="alert-triangle"></i></span>
+            <h2 class="panel-title" id="lowStockTitle">Productos con stock bajo</h2>
+          </div>
+          <span id="lowStockSummary" class="badge badge-warning">Cargando...</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Ubicación</th>
+                <th>Stock actual</th>
+                <th>Mínimo</th>
+              </tr>
+            </thead>
+            <tbody id="lowStockTableBody">
+              <tr><td colspan="5" class="loading-cell">Cargando productos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel panel-warning" aria-labelledby="expiryTitle">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <span class="panel-icon"><i data-lucide="calendar-clock"></i></span>
+            <h2 class="panel-title" id="expiryTitle">Alertas de vencimiento</h2>
+          </div>
+          <span id="expirySummary" class="badge badge-info">Sin alertas</span>
+        </div>
+        <div id="expiryAlerts">
+          <p class="loading-cell">Cargando alertas...</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../shared/js/load-component.js" type="module"></script>
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

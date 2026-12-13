@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Pre-carga de Productos</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-page="drafts">
+  <div style="display:flex; height:100%; width:100%;">
+    <div data-component="sidebar"></div>
+
+    <div class="main-content dashboard-page">
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menú"><i data-lucide="menu"></i></button>
+
+      <header class="page-header">
+        <div>
+          <div class="page-eyebrow">Almacén</div>
+          <h1 class="page-title">Pre-carga de Productos</h1>
+          <p class="page-subtitle">Adelanta borradores de artículos nuevos antes de darlos de alta en inventario.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn-primary" id="addDraftBtn">
+            <i data-lucide="plus"></i>
+            Nuevo borrador
+          </button>
+        </div>
+      </header>
+
+      <div class="alert alert-notice">
+        <i data-lucide="info"></i>
+        <span>Los borradores <strong>no aparecen</strong> en Productos ni en Ventas hasta que se den de alta. Aquí solo se adelanta el trabajo: datos básicos y foto.</span>
+      </div>
+
+      <div class="toolbar-card">
+        <label class="search-field" for="searchDraft">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchDraft" placeholder="Buscar borrador por nombre o código de barras...">
+        </label>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table id="draftsTable">
+            <thead>
+              <tr>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Código</th>
+                <th>Categoría</th>
+                <th>Proveedor</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="draftsTableBody">
+              <tr><td colspan="7" class="loading-cell">Cargando borradores...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-count" id="draftsCount">Mostrando borradores</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="draftModal" class="modal">
+    <div class="modal-content modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-icon"><i data-lucide="file-text"></i></span>
+          <div>
+            <div class="modal-title" id="draftModalTitle">Nuevo borrador</div>
+            <p class="modal-subtitle" id="draftHint"></p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="draftModal" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="draftForm">
+        <div class="modal-body">
+          <div class="product-form-layout">
+            <aside class="image-upload-panel">
+              <div class="image-upload-title">Foto del producto</div>
+              <label class="file-drop">
+                <input type="file" name="imagen" id="draftImagen" accept="image/png,image/jpeg,image/gif,image/webp">
+                <span class="file-drop-icon"><i data-lucide="upload"></i></span>
+                <strong>Seleccionar foto</strong>
+                <span>PNG, JPG o WEBP · Máx. 5 MB</span>
+              </label>
+              <div id="draftPreviewWrap" class="draft-preview-wrap" style="display:none;">
+                <img id="draftPreview" alt="Vista previa" class="draft-preview">
+              </div>
+            </aside>
+
+            <div>
+              <section class="modal-section">
+                <h3 class="modal-section-title">Datos obligatorios</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="draftNombre">Nombre del Producto *</label>
+                    <input type="text" id="draftNombre" name="nombre" required maxlength="150" placeholder="Ej. Estuche de plumones x12">
+                  </div>
+                  <div class="form-group">
+                    <label for="draftCodigo">Código de Barras *</label>
+                    <input type="text" id="draftCodigo" name="codigo_barra" required maxlength="50" placeholder="7501234500098">
+                  </div>
+                  <div class="form-group">
+                    <label for="draftCategoria">Categoría *</label>
+                    <select id="draftCategoria" name="categoria_id" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="draftProveedor">Proveedor *</label>
+                    <select id="draftProveedor" name="proveedor_id" required></select>
+                  </div>
+                </div>
+              </section>
+
+              <section class="modal-section">
+                <h3 class="modal-section-title">Datos opcionales</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="draftMarca">Marca</label>
+                    <input type="text" id="draftMarca" name="marca" maxlength="100" placeholder="Ej. Faber-Castell">
+                  </div>
+                  <div class="form-group">
+                    <label for="draftPasillo">Ubicación de Pasillo</label>
+                    <input type="text" id="draftPasillo" name="pasillo" maxlength="50" placeholder="Ej. Pasillo A · Estante 1">
+                  </div>
+                  <div class="form-group">
+                    <label id="lblPrecio" for="draftPrecio">Precio (S/)</label>
+                    <input type="number" id="draftPrecio" name="precio" step="0.01" min="0" placeholder="Opcional">
+                  </div>
+                  <div class="form-group">
+                    <label id="lblStock" for="draftStock">Stock</label>
+                    <input type="number" id="draftStock" name="stock" min="0" placeholder="Opcional">
+                  </div>
+                  <div class="form-group">
+                    <label for="draftVencimiento">Fecha de vencimiento</label>
+                    <input type="date" id="draftVencimiento" name="fecha_vencimiento">
+                  </div>
+                  <div class="form-group form-group-full">
+                    <label for="draftDescripcion">Descripción</label>
+                    <textarea id="draftDescripcion" name="descripcion" rows="3" placeholder="Notas o detalles preliminares del artículo..."></textarea>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="draftModal">Cancelar</button>
+          <button type="submit" id="draftSubmit" class="btn-primary">
+            <i data-lucide="save"></i>
+            <span id="draftSubmitText">Guardar borrador</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../../shared/js/load-component.js" type="module"></script>
+  <script type="module" src="../../shared/js/modal.js"></script>
+  <script type="module" src="./drafts.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Productos e Inventario</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-page="products">
+  <div style="display:flex; height:100%; width:100%;">
+    <div data-component="sidebar"></div>
+
+    <div class="main-content dashboard-page">
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menú"><i data-lucide="menu"></i></button>
+
+      <header class="page-header">
+        <div>
+          <div class="page-eyebrow">Almacén</div>
+          <h1 class="page-title">Productos e Inventario</h1>
+          <p class="page-subtitle">Catálogo activo de tienda y control de existencias.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn-secondary" id="openKardexBtn">
+            <i data-lucide="history"></i>
+            Kardex
+          </button>
+          <button class="btn-primary" id="addProductBtn">
+            <i data-lucide="plus"></i>
+            Agregar Producto
+          </button>
+        </div>
+      </header>
+
+      <div class="toolbar-card">
+        <label class="search-field" for="searchProduct">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchProduct" placeholder="Buscar producto por nombre, marca o código de barras...">
+        </label>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table id="productsTable">
+            <thead>
+              <tr>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Código</th>
+                <th>Categoría</th>
+                <th>Stock</th>
+                <th>Precio</th>
+                <th>Vencimiento</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody">
+              <tr><td colspan="8" class="loading-cell">Cargando productos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-count" id="productsCount">Mostrando productos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="addProductModal" class="modal">
+    <div class="modal-content modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-icon"><i data-lucide="package-plus"></i></span>
+          <div>
+            <div class="modal-title">Agregar Nuevo Producto</div>
+            <p class="modal-subtitle">Completa los datos del artículo y carga su imagen para el catálogo.</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="addProductModal" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="addProductForm">
+        <div class="modal-body">
+          <div class="product-form-layout">
+            <aside class="image-upload-panel">
+              <div class="image-upload-title">Imagen del producto</div>
+              <label class="file-drop">
+                <input type="file" name="imagen" accept="image/*">
+                <span class="file-drop-icon"><i data-lucide="upload"></i></span>
+                <strong>Seleccionar imagen</strong>
+                <span>PNG, JPG o WEBP · Máx. 5 MB</span>
+              </label>
+            </aside>
+
+            <div>
+              <section class="modal-section">
+                <h3 class="modal-section-title">Información general</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="productNombre">Nombre del Producto</label>
+                    <input type="text" id="productNombre" name="nombre" maxlength="150" placeholder="Ej. Gaseosa Pepsi 500ml" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="productCodigo">Código de Barras</label>
+                    <input type="text" id="productCodigo" name="codigo_barra" maxlength="50" placeholder="7501234500012" required>
+                  </div>
+                  <div class="form-group form-group-full">
+                    <label for="productDescripcion">Descripción</label>
+                    <textarea id="productDescripcion" name="descripcion" rows="3" placeholder="Presentación, sabor, capacidad o detalles relevantes del producto..."></textarea>
+                  </div>
+                </div>
+              </section>
+
+              <section class="modal-section">
+                <h3 class="modal-section-title">Clasificación y ubicación</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="productCategoria">Categoría</label>
+                    <select id="productCategoria" name="categoria_id" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="productMarca">Marca</label>
+                    <input type="text" id="productMarca" name="marca" maxlength="100" placeholder="Ej. PepsiCo / Faber-Castell">
+                  </div>
+                  <div class="form-group">
+                    <label for="productProveedor">Proveedor</label>
+                    <select id="productProveedor" name="proveedor_id" required></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="productPasillo">Ubicación de Pasillo</label>
+                    <input type="text" id="productPasillo" name="pasillo" maxlength="50" placeholder="Ej. Pasillo B · Estante 2">
+                  </div>
+                </div>
+              </section>
+
+              <section class="modal-section">
+                <h3 class="modal-section-title">Inventario y precio</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="productPrecio">Precio (S/)</label>
+                    <input type="number" id="productPrecio" name="precio" step="0.01" min="0" placeholder="0.00" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="productStock">Stock</label>
+                    <input type="number" id="productStock" name="stock" min="0" placeholder="0" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="productStockMinimo">Stock mínimo</label>
+                    <input type="number" id="productStockMinimo" name="stock_minimo" min="0" value="5">
+                  </div>
+                  <div class="form-group">
+                    <label for="productVencimiento">Fecha de vencimiento</label>
+                    <input type="date" id="productVencimiento" name="fecha_vencimiento">
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="addProductModal">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <i data-lucide="save"></i>
+            Guardar Producto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="kardexModal" class="modal">
+    <div class="modal-content modal-panel">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-icon"><i data-lucide="history"></i></span>
+          <div>
+            <div class="modal-title" id="kardexTitle">Kardex de inventario</div>
+            <p class="modal-subtitle">Movimientos de entrada, salida y ajustes de stock.</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="kardexModal" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="kardexContent">
+        <p class="loading-cell">Cargando movimientos...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/js/load-component.js" type="module"></script>
+  <script type="module" src="../../shared/js/modal.js"></script>
+  <script type="module" src="./products.js"></script>
+</body>
+</html>

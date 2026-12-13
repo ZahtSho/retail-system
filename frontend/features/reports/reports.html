@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Reportes</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-page="reports">
+  <div style="display:flex; height:100%; width:100%;">
+    <div data-component="sidebar"></div>
+
+    <div class="main-content">
+      <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+
+      <header class="page-header">
+        <div>
+          <div class="page-eyebrow">Análisis y control</div>
+          <h1 class="page-title">Reportes <span>operativos</span></h1>
+          <p class="page-subtitle">Consulta el resumen del negocio, el estado del inventario y las ganancias registradas.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn-secondary" id="refreshReportsBtn" type="button">
+            <i data-lucide="refresh-cw"></i>
+            Actualizar
+          </button>
+        </div>
+      </header>
+
+      <div class="table-card report-catalog">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Reporte</th>
+                <th>Descripción</th>
+                <th class="text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+              <tr><td colspan="3" class="loading-cell">Cargando reportes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-count" id="reportsCount">0 reportes disponibles</span>
+        </div>
+      </div>
+
+      <section id="reportResult" class="report-result" aria-label="Vista previa del reporte">
+        <div class="report-result-head">
+          <div class="report-result-title">
+            <div class="report-result-meta">
+              <span class="report-preview-badge"><i data-lucide="file-text"></i> Vista previa</span>
+              <span class="report-updated" id="reportsUpdated">Sin actualizar</span>
+            </div>
+            <h2 class="report-title" id="reportTitle">Selecciona un reporte</h2>
+          </div>
+          <div class="report-actions">
+            <button class="btn-secondary" id="exportReportBtn" type="button" disabled>
+              <i data-lucide="file-spreadsheet"></i>
+              Exportar CSV
+            </button>
+            <button class="btn-secondary" id="printReportBtn" type="button" disabled>
+              <i data-lucide="printer"></i>
+              Imprimir / PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="reportKpis" class="report-kpis"></div>
+
+        <div class="report-empty-state" id="reportEmpty">
+          <span class="report-empty-icon"><i data-lucide="bar-chart-3"></i></span>
+          <strong>Elige un reporte del listado</strong>
+          <p>Verás los indicadores, el detalle y la distribución de los datos.</p>
+        </div>
+
+        <div class="report-layout" id="reportLayout" hidden>
+          <div class="report-detail" id="reportDetail"></div>
+          <div class="report-chart" id="reportChart"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../../shared/js/load-component.js" type="module"></script>
+  <script type="module" src="./reports.js"></script>
+</body>
+</html>

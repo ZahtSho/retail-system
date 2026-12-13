@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Clientes</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-page="customers">
+  <div style="display:flex; height:100%; width:100%;">
+    <div data-component="sidebar"></div>
+
+    <div class="main-content">
+      <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+
+      <header class="page-header">
+        <div>
+          <div class="page-eyebrow">Operaciones y caja</div>
+          <h1 class="page-title">Directorio de <span>Clientes</span></h1>
+          <p class="page-subtitle">Consulta los clientes registrados con DNI o RUC para ventas y facturación.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn-secondary" id="refreshCustomersBtn" type="button">
+            <i data-lucide="refresh-cw"></i>
+            Actualizar
+          </button>
+        </div>
+      </header>
+
+      <div class="toolbar-card">
+        <div class="toolbar-row">
+          <label class="search-field">
+            <i data-lucide="search"></i>
+            <input type="search" id="customerSearch" placeholder="Buscar por nombre, DNI, RUC, correo o teléfono..." autocomplete="off">
+          </label>
+        </div>
+      </div>
+
+      <div class="table-card table-wide">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Documento</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody">
+              <tr><td colspan="5" class="loading-cell">Cargando clientes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-count" id="customersCount">Mostrando 0 clientes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="customerDetailModal" class="modal">
+    <div class="modal-content modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-icon"><i data-lucide="user"></i></span>
+          <div>
+            <h2 class="modal-title">Detalle del cliente</h2>
+            <p class="modal-subtitle">Información de identificación y contacto.</p>
+          </div>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="customerDetailModal" aria-label="Cerrar ventana">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="customerDetailContent" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="../../shared/js/load-component.js" type="module"></script>
+  <script type="module" src="../../shared/js/modal.js"></script>
+  <script type="module" src="./customers.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: planet-color-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: planet_color
+      MYSQL_USER: planet
+      MYSQL_PASSWORD: planet
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/migrations/001_productos_estado.sql:/docker-entrypoint-initdb.d/02_migracion_001.sql:ro
+      - ./database/migrations/002_compras_caja_kardex.sql:/docker-entrypoint-initdb.d/03_migracion_002.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/04_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: planet-color-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: planet_color
+      DB_USER: planet
+      DB_PASS: planet
+      DB_CHARSET: utf8mb4
+    ports:
+      - "8000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: nginx:alpine
+    container_name: planet-color-frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

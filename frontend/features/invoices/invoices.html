@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Facturación Electrónica</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-page="invoices">
+  <div style="display:flex; height:100%; width:100%;">
+    <div data-component="sidebar"></div>
+
+    <div class="main-content">
+      <button class="hamburger-btn" id="hamburgerBtn"><i data-lucide="menu"></i></button>
+
+      <header class="page-header">
+        <div>
+          <div class="page-eyebrow">Operaciones y caja</div>
+          <h1 class="page-title">Facturación <span>Electrónica</span></h1>
+          <p class="page-subtitle">Consulta las boletas y facturas emitidas por cada venta registrada.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn-secondary" id="refreshInvoicesBtn" type="button">
+            <i data-lucide="refresh-cw"></i>
+            Actualizar
+          </button>
+        </div>
+      </header>
+
+      <div class="toolbar-card">
+        <div class="toolbar-row">
+          <label class="search-field">
+            <i data-lucide="search"></i>
+            <input type="search" id="invoiceSearch" placeholder="Buscar por número, cliente, tipo o estado..." autocomplete="off">
+          </label>
+        </div>
+      </div>
+
+      <div class="table-card table-wide">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Número</th>
+                <th>Fecha</th>
+                <th>Cliente / Razón social</th>
+                <th>Monto</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTableBody">
+              <tr><td colspan="7" class="loading-cell">Cargando comprobantes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-count" id="invoicesCount">Mostrando 0 comprobantes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="invoiceDetailModal" class="modal">
+    <div class="modal-content modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-icon"><i data-lucide="receipt"></i></span>
+          <div>
+            <h2 class="modal-title">Detalle del comprobante</h2>
+            <p class="modal-subtitle">Información tributaria y estado del documento.</p>
+          </div>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="invoiceDetailModal" aria-label="Cerrar ventana">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="invoiceDetailContent" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="../../shared/js/load-component.js" type="module"></script>
+  <script type="module" src="../../shared/js/modal.js"></script>
+  <script type="module" src="./invoices.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planet Color · Inicio</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="index" class="launcher-page">
+  <main class="launcher">
+    <header class="launcher-header">
+      <div class="launcher-brand">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="pcLauncherLogo" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1D4ED8"/>
+              <stop offset="1" stop-color="#EA580C"/>
+            </linearGradient>
+          </defs>
+          <circle cx="20" cy="20" r="18" fill="url(#pcLauncherLogo)"/>
+          <ellipse cx="20" cy="20" rx="13" ry="6" transform="rotate(-24 20 20)" stroke="white" stroke-width="2"/>
+          <circle cx="20" cy="20" r="5" fill="white"/>
+        </svg>
+        <span class="launcher-brand-name">Planet Color</span>
+      </div>
+      <p class="launcher-status" id="estado" aria-live="polite">Verificando sesión…</p>
+    </header>
+
+    <section class="launcher-hero">
+      <h1>Gestiona tu tienda con <span>claridad</span>.</h1>
+      <p>Inventario, ventas, compras, clientes y finanzas en un solo lugar. Accede a cada módulo y mantén tu operación bajo control.</p>
+      <a class="btn-primary launcher-login" id="btnLogin" href="features/auth/login.html" hidden>
+        <i data-lucide="log-in"></i>
+        Iniciar sesión
+      </a>
+    </section>
+
+    <section class="launcher-grid" id="menu" hidden aria-label="Módulos del sistema">
+      <a class="launcher-card" data-launcher-nav="dashboard" href="features/dashboard/dashboard.html">
+        <span class="launcher-card-icon"><i data-lucide="layout-dashboard"></i></span>
+        <span class="launcher-card-title">Panel Principal</span>
+        <span class="launcher-card-desc">Resumen de inventario, stock y alertas de vencimiento.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="products" href="features/products/products.html">
+        <span class="launcher-card-icon"><i data-lucide="package"></i></span>
+        <span class="launcher-card-title">Productos e Inventario</span>
+        <span class="launcher-card-desc">Consulta, registra y actualiza tus productos.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="drafts" href="features/drafts/drafts.html">
+        <span class="launcher-card-icon"><i data-lucide="clipboard-list"></i></span>
+        <span class="launcher-card-title">Pre-carga de Productos</span>
+        <span class="launcher-card-desc">Prepara borradores antes de publicarlos.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="sales" href="features/sales/sales.html">
+        <span class="launcher-card-icon"><i data-lucide="shopping-cart"></i></span>
+        <span class="launcher-card-title">Ventas</span>
+        <span class="launcher-card-desc">Registra ventas y procesa pagos.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="purchases" href="features/purchases/purchases.html">
+        <span class="launcher-card-icon"><i data-lucide="truck"></i></span>
+        <span class="launcher-card-title">Compras</span>
+        <span class="launcher-card-desc">Controla ingresos de mercadería y proveedores.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="customers" href="features/customers/customers.html">
+        <span class="launcher-card-icon"><i data-lucide="users"></i></span>
+        <span class="launcher-card-title">Clientes</span>
+        <span class="launcher-card-desc">Administra tu directorio de clientes.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="suppliers" href="features/suppliers/suppliers.html">
+        <span class="launcher-card-icon"><i data-lucide="factory"></i></span>
+        <span class="launcher-card-title">Proveedores</span>
+        <span class="launcher-card-desc">Mantén actualizada tu red de proveedores.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="invoices" href="features/invoices/invoices.html">
+        <span class="launcher-card-icon"><i data-lucide="file-text"></i></span>
+        <span class="launcher-card-title">Facturación</span>
+        <span class="launcher-card-desc">Revisa y gestiona tus comprobantes.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="finance" href="features/finance/finance.html">
+        <span class="launcher-card-icon"><i data-lucide="bar-chart-3"></i></span>
+        <span class="launcher-card-title">Finanzas</span>
+        <span class="launcher-card-desc">Consulta ingresos, egresos y movimientos de caja.</span>
+      </a>
+      <a class="launcher-card" data-launcher-nav="reports" href="features/reports/reports.html">
+        <span class="launcher-card-icon"><i data-lucide="clipboard-list"></i></span>
+        <span class="launcher-card-title">Reportes</span>
+        <span class="launcher-card-desc">Analiza el rendimiento de tu operación.</span>
+      </a>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getCurrentUser } from './shared/js/auth.js';
+
+    const estado = document.getElementById('estado');
+    const menu = document.getElementById('menu');
+    const btnLogin = document.getElementById('btnLogin');
+
+    if (window.lucide) window.lucide.createIcons();
+
+    const MENU_POR_ROL = {
+      vendedor: new Set(['dashboard', 'sales', 'customers', 'invoices']),
+      repositor: new Set(['dashboard', 'products', 'drafts', 'purchases', 'suppliers']),
+    };
+
+    const usuario = await getCurrentUser();
+    if (usuario) {
+      estado.textContent = `Sesión iniciada: ${usuario.nombre ?? usuario.email ?? 'usuario'}`;
+
+      const rol = String(usuario.rol ?? '').trim().toLowerCase();
+      const permitidos = MENU_POR_ROL[rol];
+      if (permitidos) {
+        document.querySelectorAll('[data-launcher-nav]').forEach((card) => {
+          card.hidden = !permitidos.has(card.dataset.launcherNav);
+        });
+      }
+
+      menu.hidden = false;
+    } else {
+      estado.textContent = 'Debes iniciar sesión para continuar.';
+      btnLogin.hidden = false;
+      setTimeout(() => { window.location.href = 'features/auth/login.html'; }, 1200);
+    }
+  </script>
+</body>
+</html>
