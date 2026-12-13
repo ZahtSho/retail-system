@@ -60,13 +60,13 @@ retail-system/
    **En CMD / Git Bash:**
    ```bash
    mysql -u root -p --default-character-set=utf8mb4 < database/schema.sql
-   mysql -u root -p --default-character-set=utf8mb4 < database/seed.sql
+   mysql -u root -p --default-character-set=utf8mb4 < database/seed_demo.sql
    ```
 
    **En PowerShell:**
    ```powershell
    C:\xampp\mysql\bin\mysql.exe -u root -P 3306 --default-character-set=utf8mb4 -e "SOURCE database/schema.sql;"
-   C:\xampp\mysql\bin\mysql.exe -u root -P 3306 --default-character-set=utf8mb4 -e "SOURCE database/seed.sql;"
+   C:\xampp\mysql\bin\mysql.exe -u root -P 3306 --default-character-set=utf8mb4 -e "SOURCE database/seed_demo.sql;"
    ```
    *(Si tu usuario `root` tiene contraseña agrega `-p`, y si usas otro puerto cambia `3306` por tu puerto, por ejemplo `3308`.)*
 
