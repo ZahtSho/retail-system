@@ -27,6 +27,9 @@ class AuthService
             throw new Exception('El usuario se encuentra inactivo', 403);
         }
 
+        // Evita fijación de sesión: el identificador previo al login deja de ser válido.
+        session_regenerate_id(true);
+
         $perfil = $usuario->toArrayWithoutPassword();
         $_SESSION['usuario'] = $perfil;
         return $perfil;

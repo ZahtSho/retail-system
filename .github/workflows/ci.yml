@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 permissions:
   contents: read
@@ -14,38 +14,29 @@ jobs:
     name: Sintaxis PHP
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configurar PHP
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           coverage: none
-
       - name: Validar composer.json
         run: composer validate --no-check-publish
-
       - name: Lint de archivos PHP
         run: |
           status=0
           while IFS= read -r -d '' file; do
             php -l "$file" || status=1
-          done < <(find backend -name '*.php' -print0)
+          done < <(find backend tests -name '*.php' -print0)
           exit $status
 
   javascript:
     name: Sintaxis JavaScript
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - name: Lint de módulos ES
         run: |
           status=0
@@ -54,3 +45,55 @@ jobs:
             node --check /tmp/check.mjs || status=1
           done < <(find frontend -name '*.js')
           exit $status
+
+  unit:
+    name: Pruebas unitarias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit
+
+  integracion:
+    name: Integración con MySQL (schema + seed + API)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, fileinfo
+          coverage: none
+      - name: Crear base desde schema.sql y seed.sql
+        run: |
+          mysql -h 127.0.0.1 -uroot -proot < database/schema.sql
+          mysql -h 127.0.0.1 -uroot -proot < database/seed.sql
+      - name: Configurar .env de CI
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_HOST=.*/DB_HOST=127.0.0.1/; s/^DB_PASS=.*/DB_PASS=root/' .env
+      - name: Levantar la API
+        run: |
+          php -S 127.0.0.1:8000 -t backend/public backend/public/router.php > /tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -s http://127.0.0.1:8000/api/ping >/dev/null && break; sleep 1; done
+      - name: Prueba de humo de la API
+        run: BASE=http://127.0.0.1:8000 bash tests/smoke/api_smoke.sh
+      - name: Log del servidor (si falló)
+        if: failure()
+        run: cat /tmp/server.log

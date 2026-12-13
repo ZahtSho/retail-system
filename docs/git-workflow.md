@@ -1,32 +1,24 @@
-# Estrategia de ramas (Git)
+# Estrategia de ramas: Trunk-Based Development
 
-Estrategia simple, apropiada para un equipo pequeño de curso universitario:
-
-```
-main         → siempre desplegable / estable (solo se hace merge desde develop)
-develop      → integración de features en curso
-feature/*    → una rama por etapa o por módulo, ej:
-                 feature/schema-sql
-                 feature/auth-backend
-                 feature/products-crud
-                 feature/frontend-sales
-```
-
-## Flujo de trabajo
-
-1. Crear rama desde `develop`: `git checkout -b feature/nombre-etapa`
-2. Trabajar y commitear en español, en modo imperativo: `git commit -m "Agrega CRUD de productos"`
-3. Al terminar la etapa: Pull Request de `feature/*` → `develop`
-4. Cuando `develop` esté estable (todas las etapas de un bloque funcionando): PR de `develop` → `main`
-
-## Convención de commits sugerida
+Decisión registrada en `docs/adr/001-trunk-based.md`.
 
 ```
-feat: nueva funcionalidad
-fix: corrección de error
-docs: cambios en documentación
-refactor: cambio interno sin alterar comportamiento
-chore: tareas de mantenimiento (configuración, dependencias)
+main        única rama larga; siempre integrable y verificable
+feature/*   ramas cortas (1–2 días) desde main, una intención por rama
+fix/*  docs/*  refactor/*   ídem para correcciones, documentación y refactors
 ```
 
-Ejemplo: `feat: agrega endpoint POST /api/products`
+## Flujo
+
+1. `git switch main && git pull --ff-only`
+2. `git switch -c feature/HU-203-ventas`
+3. Commits pequeños con formato `tipo(modulo): [TK-ID] descripción`
+   (tipos: feat, fix, test, docs, refactor, chore, ci).
+4. `git fetch origin && git rebase origin/main` antes de abrir el PR.
+5. Pull Request hacia `main` con la plantilla completa y `Closes #<issue>`.
+6. CI en verde y al menos una aprobación de alguien distinto del autor.
+7. Squash and merge y borrar la rama.
+8. Versiones: tags semánticos (`v0.2.0`, `v1.0.0`) sobre `main`.
+
+No se hace push directo a `main`. Si una funcionalidad queda a medias, se oculta
+(por ejemplo, con el estado `borrador`) en vez de mantener una rama larga.

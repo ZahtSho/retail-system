@@ -49,7 +49,14 @@ class Response
             ], 422);
         }
 
-        $http = ($code >= 400 && $code < 600) ? $code : 400;
-        self::error($e->getMessage() ?: 'Error en la operación', $http);
+        // Solo se muestra el mensaje de errores propios (4xx). Cualquier otro error
+        // (PDOException, fallos internos) se registra y se responde de forma genérica.
+        $esControlado = !($e instanceof \PDOException) && $code >= 400 && $code < 500;
+        if (!$esControlado) {
+            error_log(sprintf('[%s] %s en %s:%d', get_class($e), $e->getMessage(), $e->getFile(), $e->getLine()));
+            self::error('Error interno del servidor', 500);
+        }
+
+        self::error($e->getMessage() ?: 'Error en la operación', $code);
     }
 }

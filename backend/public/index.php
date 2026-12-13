@@ -95,5 +95,6 @@ try {
             Response::error('Ruta no encontrada', 404);
     }
 } catch (Throwable $e) {
+    error_log(sprintf('[%s] %s en %s:%d', get_class($e), $e->getMessage(), $e->getFile(), $e->getLine()));
     Response::error('Error interno del servidor', 500);
 }
