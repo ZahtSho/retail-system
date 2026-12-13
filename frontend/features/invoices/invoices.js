@@ -13,7 +13,7 @@ function render(items) {
   const tbody = document.getElementById('invoicesTableBody');
   if (!tbody) return;
   if (!items.length) {
-    tbody.innerHTML = filaVacia(5, 'No hay comprobantes registrados');
+    tbody.innerHTML = filaVacia(7, 'No hay comprobantes registrados');
     return;
   }
   tbody.innerHTML = items.map((f) => `
@@ -21,6 +21,8 @@ function render(items) {
       <td>${f.tipo || ''}</td>
       <td>${f.numero || ''}</td>
       <td>${formatDate(f.fecha)}</td>
+      <td>${formatCurrency(f.subtotal)}</td>
+      <td>${formatCurrency(f.igv)}</td>
       <td>${formatCurrency(f.monto)}</td>
       <td>${f.estado || ''}</td>
     </tr>

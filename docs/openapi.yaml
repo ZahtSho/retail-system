@@ -194,9 +194,9 @@ paths:
         '200': { description: Listado }
   /invoices:
     get:
-      summary: Listar facturas
+      summary: Listar comprobantes (incluye subtotal e IGV 18 % desglosados del monto)
       responses:
-        '200': { description: Listado }
+        '200': { description: Listado con subtotal, igv y monto (total) }
   /income:
     get:
       summary: Listar ingresos

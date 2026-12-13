@@ -2,6 +2,7 @@
 
 namespace Retail\Models;
 
+use Retail\Rules\TaxRules;
 
 class Factura
 {
@@ -34,6 +35,9 @@ class Factura
 
     public function toArray(): array
     {
+        // monto incluye IGV; el desglose se calcula, no se guarda (RN-005)
+        $desglose = TaxRules::desglosar(max(0.0, $this->monto));
+
         return [
             'id'                    => $this->id,
             'numero'                => $this->numero,
@@ -43,6 +47,8 @@ class Factura
             'razon_social'          => $this->razon_social,
             'email_cliente'         => $this->email_cliente,
             'descripcion_servicio'  => $this->descripcion_servicio,
+            'subtotal'              => $desglose['subtotal'],
+            'igv'                   => $desglose['igv'],
             'monto'                 => $this->monto,
             'estado'                => $this->estado,
             'venta_id'              => $this->venta_id,
