@@ -13,6 +13,9 @@ comprobar() { # descripcion esperado obtenido
 estado() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 json()   { curl -s "$@"; }
 
+echo "== Salud =="
+comprobar "/api/health sin sesión -> 200" 200 "$(estado "$BASE/api/health")"
+
 echo "== Autenticación =="
 comprobar "sin sesión -> 401" 401 "$(estado "$BASE/api/products")"
 comprobar "credenciales incorrectas -> 401" 401 "$(estado -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' -d '{"email":"admin@planetcolor.test","password":"mal"}')"

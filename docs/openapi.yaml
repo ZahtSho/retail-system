@@ -9,9 +9,16 @@ servers:
   - url: http://localhost/retail-system/backend/public/index.php/api
     description: Apache/XAMPP
   - url: http://localhost:8000/api
-    description: Servidor de desarrollo local (php -S)
+    description: Servidor de desarrollo local (php -S) y contenedor Docker
 
 paths:
+  /health:
+    get:
+      summary: Comprobación de salud (app y base de datos)
+      security: []
+      responses:
+        '200': { description: Servicio operativo }
+        '503': { description: Base de datos no disponible }
   /auth/login:
     post:
       summary: Iniciar sesión

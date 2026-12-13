@@ -58,6 +58,24 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: vendor/bin/phpunit
 
+  docker:
+    name: Docker (compose + salud + humo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir y levantar con compose
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Comprobar salud
+        run: curl -fsS http://127.0.0.1:8000/api/health
+      - name: Prueba de humo contra el contenedor
+        run: BASE=http://127.0.0.1:8000 bash tests/smoke/api_smoke.sh
+      - name: Logs de compose (si falló)
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Limpiar
+        if: always()
+        run: docker compose down -v
+
   integracion:
     name: Integración con MySQL (schema + seed + API)
     runs-on: ubuntu-latest

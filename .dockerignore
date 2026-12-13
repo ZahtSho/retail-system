@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+composer.phar
+tests
+docs
+database
+*.md
+*.log
+.vscode
+.idea
