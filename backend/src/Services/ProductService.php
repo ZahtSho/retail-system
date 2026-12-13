@@ -2,7 +2,8 @@
 
 namespace Retail\Services;
 
-use Exception;
+use Retail\Exceptions\NotFoundException;
+use Retail\Exceptions\ValidationException;
 use Retail\Models\Producto;
 use Retail\Repositories\ProductRepository;
 use Retail\Utils\ExpiryPolicy;
@@ -29,7 +30,7 @@ class ProductService
     {
         $producto = $this->repo->findById($id);
         if (!$producto) {
-            throw new Exception('Producto no encontrado', 404);
+            throw new NotFoundException('Producto no encontrado');
         }
         return ExpiryPolicy::decorar($producto);
     }
@@ -74,7 +75,7 @@ class ProductService
         $data['estado'] = ProductRepository::PUBLICADO; // el cliente no puede crear productos ocultos por esta vía
         $this->validar($data);
         if ($this->repo->findByCodigo($data['codigo_barra'])) {
-            throw new Exception('El código de barras ya existe', 400);
+            throw new ValidationException('El código de barras ya existe');
         }
         $id = $this->repo->create(new Producto($data));
         return $this->obtener($id);
@@ -89,7 +90,7 @@ class ProductService
         $data['estado'] = ProductRepository::PUBLICADO;
         $this->validar($data);
         if ($this->repo->findByCodigo($data['codigo_barra'], $id)) {
-            throw new Exception('El código de barras ya está asignado a otro producto', 400);
+            throw new ValidationException('El código de barras ya está asignado a otro producto');
         }
         $this->repo->update($id, new Producto($data));
         return $this->obtener($id);
@@ -109,7 +110,7 @@ class ProductService
     {
         $borrador = $this->repo->findById($id, ProductRepository::BORRADOR);
         if (!$borrador) {
-            throw new Exception('Borrador no encontrado', 404);
+            throw new NotFoundException('Borrador no encontrado');
         }
         return $borrador;
     }
@@ -119,7 +120,7 @@ class ProductService
         $data['estado'] = ProductRepository::BORRADOR;
         $this->validarBorrador($data);
         if ($this->repo->findByCodigo($data['codigo_barra'])) {
-            throw new Exception('El código de barras ya existe', 400);
+            throw new ValidationException('El código de barras ya existe');
         }
         $id = $this->repo->create(new Producto($data));
         return $this->obtenerBorrador($id);
@@ -131,7 +132,7 @@ class ProductService
         $data = $this->combinarConActual($actual, $data, ProductRepository::BORRADOR);
         $this->validarBorrador($data);
         if ($this->repo->findByCodigo($data['codigo_barra'], $id)) {
-            throw new Exception('El código de barras ya está asignado a otro producto', 400);
+            throw new ValidationException('El código de barras ya está asignado a otro producto');
         }
         $this->repo->update($id, new Producto($data));
         return $this->obtenerBorrador($id);
@@ -147,7 +148,7 @@ class ProductService
         $data = $this->combinarConActual($actual, $data, ProductRepository::PUBLICADO);
         $this->validar($data, 0.01); // para vender, el precio debe ser mayor a cero
         if ($this->repo->findByCodigo($data['codigo_barra'], $id)) {
-            throw new Exception('El código de barras ya está asignado a otro producto', 400);
+            throw new ValidationException('El código de barras ya está asignado a otro producto');
         }
         $this->repo->update($id, new Producto($data));
         return $this->obtener($id);
@@ -189,7 +190,7 @@ class ProductService
             'stock'         => 'required|numeric|min:0',
         ]);
         if (!empty($errors)) {
-            throw new Exception(json_encode($errors), 422);
+            throw ValidationException::campos($errors);
         }
     }
 
@@ -205,7 +206,7 @@ class ProductService
             'stock'         => 'numeric|min:0',
         ]);
         if (!empty($errors)) {
-            throw new Exception(json_encode($errors), 422);
+            throw ValidationException::campos($errors);
         }
     }
 }

@@ -2,10 +2,12 @@
 
 namespace Retail\Repositories;
 
-use Exception;
 use PDO;
 use Retail\Config\Database;
+use Retail\Exceptions\NotFoundException;
+use Retail\Exceptions\ValidationException;
 use Retail\Models\Producto;
+use Retail\Rules\CheckoutRules;
 
 class ProductRepository
 {
@@ -157,14 +159,10 @@ class ProductRepository
             $stmt->execute([':id' => $productoId]);
             $row = $stmt->fetch();
             if (!$row) {
-                throw new Exception("Producto no encontrado (id {$productoId})", 404);
+                throw new NotFoundException("Producto no encontrado (id {$productoId})");
             }
-            if ($cantidad <= 0) {
-                throw new Exception("La cantidad debe ser mayor a cero", 400);
-            }
-            if ((int) $row['stock'] < $cantidad) {
-                throw new Exception("Stock insuficiente para {$row['nombre']}", 400);
-            }
+            CheckoutRules::validarCantidad($cantidad);
+            CheckoutRules::validarStock($row['nombre'], (int) $row['stock'], $cantidad);
             $resultado[] = [
                 'producto_id'       => (int) $row['id'],
                 'nombre'            => $row['nombre'],
@@ -190,7 +188,7 @@ class ProductRepository
                 ':id'           => (int) $item['producto_id'],
             ]);
             if (!$ok || $stmt->rowCount() === 0) {
-                throw new Exception('No se pudo descontar el stock', 400);
+                throw new ValidationException('No se pudo descontar el stock');
             }
         }
     }
