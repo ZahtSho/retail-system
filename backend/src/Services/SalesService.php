@@ -3,6 +3,7 @@
 namespace Retail\Services;
 
 use Retail\Exceptions\NotFoundException;
+use Retail\Exceptions\UnauthorizedException;
 use Retail\Repositories\IncomeRepository;
 use Retail\Repositories\ProductRepository;
 use Retail\Repositories\SalesRepository;
@@ -48,6 +49,9 @@ class SalesService
 
     public function checkout(array $items, string $metodoPago, int $usuarioId, ?int $clienteId = null): array
     {
+        if ($usuarioId < 1) {
+            throw new UnauthorizedException('El cajero de la sesión no es válido');
+        }
         CheckoutRules::validarMetodoPago($metodoPago);
         CheckoutRules::validarCarrito($items);
 
@@ -73,7 +77,9 @@ class SalesService
             $pdo->commit();
             return ['venta' => $venta, 'factura' => $factura];
         } catch (Throwable $e) {
-            $pdo->rollBack();
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
             throw $e;
         }
     }
