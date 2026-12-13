@@ -35,6 +35,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS egresos;
 DROP TABLE IF EXISTS ingresos;
 DROP TABLE IF EXISTS facturas;
+DROP TABLE IF EXISTS correlativos;
 DROP TABLE IF EXISTS detalle_compra;
 DROP TABLE IF EXISTS compras;
 DROP TABLE IF EXISTS detalle_venta;
@@ -261,6 +262,17 @@ CREATE TABLE facturas (
 ) ENGINE = InnoDB;
 
 CREATE INDEX idx_facturas_fecha ON facturas(fecha);
+
+-- ---------------------------------------------------------- correlativos ----
+-- Contador atómico por serie de comprobante (TK-205). InvoiceRepository lo
+-- incrementa con un solo UPDATE dentro de la transacción de la venta: InnoDB
+-- bloquea la fila hasta el COMMIT, así dos cajeros nunca reciben el mismo número.
+CREATE TABLE correlativos (
+  serie   VARCHAR(10)     NOT NULL PRIMARY KEY COMMENT 'B = boleta, F = factura',
+  ultimo  BIGINT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE = InnoDB;
+
+INSERT INTO correlativos (serie, ultimo) VALUES ('B', 0), ('F', 0);
 CREATE INDEX idx_facturas_venta ON facturas(venta_id);
 
 -- -------------------------------------------------------------- ingresos ----

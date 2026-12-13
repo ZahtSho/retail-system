@@ -19,6 +19,7 @@ Las migraciones se aplican en orden numérico:
 ```bash
 mysql -u root -p planet_color < migrations/001_productos_estado.sql
 mysql -u root -p planet_color < migrations/002_lotes_vencimiento.sql
+mysql -u root -p planet_color < migrations/003_correlativos_comprobantes.sql
 ```
 
 ## Convenciones usadas
