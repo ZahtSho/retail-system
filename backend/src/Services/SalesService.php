@@ -2,13 +2,12 @@
 
 namespace Retail\Services;
 
-use Exception;
-use Throwable;
-use Retail\Models\Venta;
+use Retail\Exceptions\NotFoundException;
 use Retail\Repositories\IncomeRepository;
 use Retail\Repositories\ProductRepository;
 use Retail\Repositories\SalesRepository;
-use Retail\Utils\ExpiryPolicy;
+use Retail\Rules\CheckoutRules;
+use Throwable;
 
 class SalesService
 {
@@ -17,12 +16,20 @@ class SalesService
     private IncomeRepository $ingresos;
     private InvoiceService $facturas;
 
-    public function __construct()
-    {
-        $this->ventas = new SalesRepository();
-        $this->productos = new ProductRepository();
-        $this->ingresos = new IncomeRepository();
-        $this->facturas = new InvoiceService();
+    /**
+     * Las dependencias son opcionales para no romper a los controladores existentes;
+     * en las pruebas se inyectan dobles y el servicio no toca la base de datos.
+     */
+    public function __construct(
+        ?SalesRepository $ventas = null,
+        ?ProductRepository $productos = null,
+        ?IncomeRepository $ingresos = null,
+        ?InvoiceService $facturas = null
+    ) {
+        $this->ventas = $ventas ?? new SalesRepository();
+        $this->productos = $productos ?? new ProductRepository();
+        $this->ingresos = $ingresos ?? new IncomeRepository();
+        $this->facturas = $facturas ?? new InvoiceService();
     }
 
     public function listar(): array
@@ -34,37 +41,21 @@ class SalesService
     {
         $venta = $this->ventas->findById($id);
         if (!$venta) {
-            throw new Exception('Venta no encontrada', 404);
+            throw new NotFoundException('Venta no encontrada');
         }
         return $venta;
     }
 
     public function checkout(array $items, string $metodoPago, int $usuarioId, ?int $clienteId = null): array
     {
-        $metodos = ['Efectivo', 'Tarjeta', 'Yape', 'Plin'];
-        if (!in_array($metodoPago, $metodos, true)) {
-            throw new Exception('Método de pago no válido', 400);
-        }
-        if (empty($items) || !is_array($items)) {
-            throw new Exception('El carrito está vacío', 400);
-        }
+        CheckoutRules::validarMetodoPago($metodoPago);
+        CheckoutRules::validarCarrito($items);
 
         $pdo = $this->productos->getPdo();
         $pdo->beginTransaction();
         try {
-            $lineas = $this->productos->verificarDisponibilidad($items);
-            $total = 0;
-            // El descuento por vencimiento se calcula en el servidor, no en el cliente.
-            foreach ($lineas as &$linea) {
-                $linea['precio_base'] = $linea['precio_unitario'];
-                $linea['descuento_porcentaje'] = ExpiryPolicy::descuentoPorcentaje($linea['fecha_vencimiento']);
-                $linea['precio_unitario'] = ExpiryPolicy::precioConDescuento(
-                    $linea['precio_unitario'],
-                    $linea['fecha_vencimiento']
-                );
-                $total += $linea['cantidad'] * $linea['precio_unitario'];
-            }
-            unset($linea);
+            $disponibles = $this->productos->verificarDisponibilidad($items);
+            ['lineas' => $lineas, 'total' => $total] = CheckoutRules::aplicarDescuentos($disponibles);
 
             $ventaId = $this->ventas->create([
                 'cliente_id'  => $clienteId ?: 1,
