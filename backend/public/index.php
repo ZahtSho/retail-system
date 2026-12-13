@@ -12,13 +12,18 @@ require_once __DIR__ . '/../autoload.php';
 
 Env::load(__DIR__ . '/../../.env');
 
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path'     => '/',
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
-session_start();
+// El chequeo de salud no necesita sesión: evita crear un archivo de sesión por cada sondeo.
+$esHealth = str_ends_with(rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/'), '/api/health');
+
+if (!$esHealth) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
 
 CorsMiddleware::apply();
 
@@ -41,6 +46,7 @@ $rest = array_slice($segments, 1);
 $publicas = (
     ($resource === 'auth' && ($rest[0] ?? '') === 'login')
     || $resource === 'ping'
+    || $resource === 'health'
     || $resource === ''
 );
 
@@ -56,6 +62,9 @@ try {
                 'database' => Env::get('DB_NAME', 'planet_color'),
                 'time'     => date('Y-m-d H:i:s'),
             ], 'API activa');
+            break;
+        case 'health':
+            require __DIR__ . '/../src/Routes/HealthRoutes.php';
             break;
         case 'auth':
             require __DIR__ . '/../src/Routes/AuthRoutes.php';

@@ -9,6 +9,11 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
+- Docker: `Dockerfile` multi-etapa (PHP 8.2 + Apache), `compose.yaml` con MySQL 8.0, `.dockerignore` y configuración de Apache/PHP.
+- Endpoint público `GET /api/health` (200 operativo, 503 si MySQL no responde) y su prueba de humo.
+- `docs/12factor.md`: matriz 12-Factor con brechas reconocidas.
+- Job `docker` en CI: levanta compose, comprueba la salud y ejecuta el recorrido de humo.
+
 - Autoload PSR-4 mediante `composer.json` y `backend/autoload.php`.
 - Archivo `.env.example` y `.gitignore`.
 - Estructura de repositorio: `.github/` (plantillas de issues, PR, CODEOWNERS y

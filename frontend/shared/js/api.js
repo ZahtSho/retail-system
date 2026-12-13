@@ -5,6 +5,10 @@
 
 function resolverUrlBase() {
   const { origin, pathname } = window.location;
+  // Contenedor Docker: frontend en /app/ y API en /api, mismo origen y cualquier puerto.
+  if (pathname.startsWith('/app/')) {
+    return `${origin}/api`;
+  }
   const marcador = '/retail-system/';
   const indice = pathname.indexOf(marcador);
   if (indice !== -1) {

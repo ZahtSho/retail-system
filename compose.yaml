@@ -1,0 +1,48 @@
+# Entorno local reproducible: API + frontend (Apache/PHP) y MySQL 8.
+#   docker compose up -d --build --wait
+#   Abrir http://localhost:8000/app/  (usuario admin@planetcolor.test / admin123, solo desarrollo)
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASS:-rootpass}
+      MYSQL_DATABASE: planet_color
+      MYSQL_USER: ${DOCKER_DB_USER:-retail}
+      MYSQL_PASSWORD: ${DOCKER_DB_PASS:-retailpass}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Se ejecutan solo la primera vez (volumen vacío), en orden alfabético
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: planet_color
+      DB_USER: ${DOCKER_DB_USER:-retail}
+      DB_PASS: ${DOCKER_DB_PASS:-retailpass}
+      DB_CHARSET: utf8mb4
+    ports:
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      - uploads:/var/www/html/backend/public/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  db_data:
+  uploads:

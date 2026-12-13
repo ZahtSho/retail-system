@@ -1,0 +1,39 @@
+# Matriz 12-Factor (Semana 14)
+
+Estado real del proyecto al momento de este documento. "Parcial" y "Pendiente" son brechas
+reconocidas, no incumplimientos ocultos. Verificar cada fila contra el repositorio antes de entregar.
+
+| # | Factor | Estado | Evidencia | Brecha / siguiente paso |
+|---|--------|--------|-----------|-------------------------|
+| I | Código base | Cumple | Un repositorio, `main` + ramas cortas (ADR-001) | — |
+| II | Dependencias | Cumple | `composer.json` + `composer.lock`; imagen con `composer install --no-dev` | Extensiones PHP declaradas solo en el `Dockerfile` (`pdo_mysql`) |
+| III | Configuración | Parcial | Credenciales por variables de entorno (`DB_*`) en `compose.yaml` y `.env` local; `.env` no se versiona | `Database::connect()` aún cae a `localhost`/`root`/vacío si faltan variables; debería fallar al arrancar |
+| IV | Servicios de apoyo | Cumple | MySQL como recurso adjunto, ubicado por `DB_HOST` (`db` en compose) | — |
+| V | Construir, publicar, ejecutar | Parcial | `docker compose build` genera la imagen; releases con tags (`v0.2.0`) | Publicación de imagen en un registro (GHCR) llega en Semana 16 |
+| VI | Procesos sin estado | Pendiente | — | Las sesiones PHP se guardan en archivos del contenedor y las fotos en el volumen `uploads`; no es stateless. Alternativas: sesiones en BD/Redis y almacenamiento de objetos |
+| VII | Asignación de puertos | Cumple | Apache escucha en el 80 del contenedor; compose lo publica en `${APP_PORT:-8000}` | — |
+| VIII | Concurrencia | Pendiente | — | Escalar a varias réplicas exige resolver el factor VI |
+| IX | Desechabilidad | Parcial | Arranque rápido; `HEALTHCHECK` y `GET /api/health` | No se probó el apagado ordenado ni la reconexión a la BD tras una caída |
+| X | Paridad dev/prod | Parcial | Misma imagen y MySQL 8.0 en compose y CI | El desarrollo en XAMPP usa MariaDB, que puede diferir de MySQL 8 |
+| XI | Logs | Cumple | Apache envía acceso y error a stdout/stderr; PHP registra con `error_log` y no muestra errores | — |
+| XII | Procesos administrativos | Parcial | `schema.sql` y `seed.sql` se cargan al crear el volumen | No hay ejecutor de migraciones; `database/migrations/` se aplica a mano |
+
+## Comandos
+
+```bash
+docker compose up -d --build --wait   # construir, levantar y esperar a que estén sanos
+curl http://localhost:8000/api/health  # {"success":true,"data":{"status":"ok",...}}
+docker compose logs -f app             # logs de la aplicación
+docker compose down -v                 # detener y borrar volúmenes (reinicia la BD)
+```
+
+## Verificación pendiente
+
+Anotar aquí el resultado real de cada comprobación antes de entregar:
+
+- [ ] `docker compose up -d --build --wait` termina con ambos servicios en estado *healthy*
+- [ ] `curl http://localhost:8000/api/health` devuelve 200
+- [ ] `bash tests/smoke/api_smoke.sh` pasa contra el contenedor
+- [ ] Login y navegación en `http://localhost:8000/app/`
+- [ ] Con `docker compose stop db`, `GET /api/health` devuelve 503 y no expone texto SQL
+- [ ] Las imágenes de productos del seed se ven en la tienda

@@ -13,12 +13,9 @@ class Database
 {
     private static ?PDO $conexion = null;
 
-    public static function getConnection(): PDO
+    /** Crea una conexión nueva. Lanza PDOException si MySQL no está disponible. */
+    public static function connect(): PDO
     {
-        if (self::$conexion instanceof PDO) {
-            return self::$conexion;
-        }
-
         $host = Env::get('DB_HOST', 'localhost');
         $name = Env::get('DB_NAME', 'planet_color');
         $user = Env::get('DB_USER', 'root');
@@ -32,9 +29,20 @@ class Database
             PDO::ATTR_EMULATE_PREPARES   => false,
         ];
 
+        return new PDO($dsn, $user, $pass, $opciones);
+    }
+
+    /** Conexión compartida de la petición. Si falla, responde 500 genérico y registra el motivo. */
+    public static function getConnection(): PDO
+    {
+        if (self::$conexion instanceof PDO) {
+            return self::$conexion;
+        }
+
         try {
-            self::$conexion = new PDO($dsn, $user, $pass, $opciones);
+            self::$conexion = self::connect();
         } catch (PDOException $e) {
+            error_log('[Database] ' . $e->getMessage());
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([

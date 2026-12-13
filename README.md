@@ -74,6 +74,22 @@ retail-system/
 En producción, el document root de Apache debe apuntar a `backend/public/`.
 El frontend se sirve como archivos estáticos.
 
+## Con Docker
+
+Requiere Docker con Compose v2. No necesita PHP ni MySQL instalados.
+
+```bash
+docker compose up -d --build --wait
+```
+
+- Aplicación: <http://localhost:8000/app/> (usuario de demostración `admin@planetcolor.test` / `admin123`, solo desarrollo)
+- API: <http://localhost:8000/api> · salud: <http://localhost:8000/api/health>
+- Detener: `docker compose down` (añade `-v` para borrar también la base de datos)
+
+La base se crea desde `database/schema.sql` y `database/seed.sql` solo la primera vez (volumen vacío).
+Para cambiar el puerto o las credenciales de desarrollo, ver las variables `DOCKER_*` y `APP_PORT` en `.env.example`.
+Estado de los 12 factores: [docs/12factor.md](docs/12factor.md).
+
 ## Autoload
 
 Las clases viven en el namespace `Retail\` y se autocargan desde `backend/src/`.
