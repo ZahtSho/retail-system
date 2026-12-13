@@ -109,6 +109,11 @@ INSERT INTO facturas
   (id, numero, tipo, fecha, ruc, razon_social, email_cliente, descripcion_servicio, monto, estado, venta_id) VALUES
   (1, 'B-1000000001', 'boleta', '2026-09-10 10:31:00', '00000000000', 'Cliente Genérico', NULL, 'Venta de mostrador', 52.90, 'Emitido', 1);
 
+-- El seed inserta facturas con número propio: el contador continúa desde el mayor.
+UPDATE correlativos c
+SET c.ultimo = COALESCE(
+  (SELECT MAX(CAST(SUBSTRING(f.numero, 3) AS UNSIGNED)) FROM facturas f WHERE f.numero LIKE CONCAT(c.serie, '-%')), 0);
+
 -- =============================================================================
 -- FIN seed.sql
 -- =============================================================================

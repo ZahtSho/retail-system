@@ -52,6 +52,30 @@ IDV=$(crear_publicar "SMK-VV-$SUF" 10 5 "$(date -d '-1 day' +%F)")
 T=$(json -b "$JAR" -X POST "$BASE/api/sales/checkout" -H 'Content-Type: application/json' -d "{\"metodo_pago\":\"Efectivo\",\"items\":[{\"producto_id\":$IDV,\"cantidad\":1}]}" | jq -r '.data.venta.total')
 comprobar "vencido: sin descuento (total 10.00)" "10.00" "$(printf '%.2f' "$T")"
 
+echo "== Correlativo de comprobantes (TK-205): ventas simultáneas =="
+# Cada cajero usa su propia sesión: PHP bloquea el archivo de sesión y serializaría
+# las peticiones que comparten cookie, ocultando la condición de carrera.
+IDC=$(crear_publicar "SMK-C-$SUF" 10 20)
+JARS=()
+for i in 1 2 3 4 5; do
+  J="$(mktemp)"; JARS+=("$J")
+  curl -s -o /dev/null -c "$J" -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
+       -d '{"email":"admin@planetcolor.test","password":"admin123"}'
+done
+SALIDA="$(mktemp -d)"
+for i in 1 2 3 4 5; do
+  curl -s -o "$SALIDA/$i.json" -w '%{http_code}\n' -b "${JARS[$((i-1))]}" -X POST "$BASE/api/sales/checkout" \
+       -H 'Content-Type: application/json' \
+       -d "{\"metodo_pago\":\"Efectivo\",\"items\":[{\"producto_id\":$IDC,\"cantidad\":1}]}" > "$SALIDA/$i.code" &
+done
+wait
+EXITOS=$(cat "$SALIDA"/*.code | grep -c '^201$')
+comprobar "5 ventas simultáneas -> 5 respuestas 201" 5 "$EXITOS"
+DISTINTOS=$(jq -r '.data.factura.numero' "$SALIDA"/*.json | sort -u | wc -l | tr -d ' ')
+comprobar "5 comprobantes con número distinto" 5 "$DISTINTOS"
+for J in "${JARS[@]}"; do rm -f "$J"; done
+rm -rf "$SALIDA"
+
 echo
 echo "Fallos: $FALLOS"
 rm -f "$JAR"

@@ -3,10 +3,12 @@
 namespace Retail\Repositories;
 
 use PDO;
+use RuntimeException;
 use Retail\Config\Database;
 use Retail\Models\Cliente;
 use Retail\Models\Factura;
 use Retail\Models\Venta;
+use Retail\Rules\ComprobanteRules;
 
 class InvoiceRepository
 {
@@ -23,19 +25,25 @@ class InvoiceRepository
         return array_map(fn($row) => (new Factura($row))->toArray(), $stmt->fetchAll());
     }
 
+    /**
+     * Reserva el siguiente número de comprobante (TK-205).
+     *
+     * Un solo UPDATE incrementa el contador y deja el valor en LAST_INSERT_ID():
+     * InnoDB bloquea la fila `correlativos` hasta el COMMIT/ROLLBACK de quien llama,
+     * por lo que dos ventas simultáneas no pueden recibir el mismo número y un
+     * ROLLBACK no deja huecos. Debe llamarse dentro de la transacción de la venta.
+     */
     public function siguienteNumero(string $tipo = 'boleta'): string
     {
-        $prefijo = $tipo === 'factura' ? 'F-' : 'B-';
+        $serie = ComprobanteRules::serie($tipo);
         $stmt = $this->pdo->prepare(
-            "SELECT numero FROM facturas WHERE numero LIKE :prefijo ORDER BY id DESC LIMIT 1"
+            "UPDATE correlativos SET ultimo = LAST_INSERT_ID(ultimo + 1) WHERE serie = :serie"
         );
-        $stmt->execute([':prefijo' => $prefijo . '%']);
-        $ultimo = $stmt->fetchColumn();
-        $n = 1;
-        if ($ultimo && preg_match('/(\d+)$/', (string) $ultimo, $m)) {
-            $n = ((int) $m[1]) + 1;
+        $stmt->execute([':serie' => $serie]);
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException("No existe el correlativo de la serie {$serie}");
         }
-        return $prefijo . str_pad((string) $n, 10, '0', STR_PAD_LEFT);
+        return ComprobanteRules::formatearNumero($tipo, (int) $this->pdo->lastInsertId());
     }
 
     public function create(array $data): int
