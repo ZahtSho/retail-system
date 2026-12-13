@@ -17,6 +17,7 @@ services:
       - ./database/migrations/001_productos_estado.sql:/docker-entrypoint-initdb.d/02_migracion_001.sql:ro
       - ./database/migrations/002_compras_caja_kardex.sql:/docker-entrypoint-initdb.d/03_migracion_002.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/04_seed.sql:ro
+      - ./database/seed_demo.sql:/docker-entrypoint-initdb.d/05_seed_demo.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
       interval: 5s
