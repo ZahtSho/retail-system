@@ -2,7 +2,9 @@
 
 namespace Retail\Services;
 
-use Exception;
+use Retail\Exceptions\ForbiddenException;
+use Retail\Exceptions\NotFoundException;
+use Retail\Exceptions\UnauthorizedException;
 use Retail\Models\Usuario;
 use Retail\Repositories\UserRepository;
 
@@ -20,11 +22,11 @@ class AuthService
         $usuario = $this->userRepo->findByEmail($email);
 
         if (!$usuario || !password_verify($password, $usuario->password)) {
-            throw new Exception('Credenciales incorrectas', 401);
+            throw new UnauthorizedException('Credenciales incorrectas');
         }
 
         if ($usuario->activo === 0) {
-            throw new Exception('El usuario se encuentra inactivo', 403);
+            throw new ForbiddenException('El usuario se encuentra inactivo');
         }
 
         // Evita fijación de sesión: el identificador previo al login deja de ser válido.
@@ -49,7 +51,7 @@ class AuthService
     {
         $usuario = $this->userRepo->findById($id);
         if (!$usuario) {
-            throw new Exception('Usuario no encontrado', 404);
+            throw new NotFoundException('Usuario no encontrado');
         }
         return $usuario->toArrayWithoutPassword();
     }

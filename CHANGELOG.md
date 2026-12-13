@@ -9,6 +9,9 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
+- Excepciones de dominio (`Retail\Exceptions`): `NotFoundException`, `ValidationException`, `UnauthorizedException` y `ForbiddenException`; los servicios ya no usan números HTTP.
+- `Retail\Rules\CheckoutRules`: reglas puras del checkout (método de pago, carrito, stock, descuento por vencimiento y total).
+- Pruebas unitarias de las reglas, de las excepciones y del flujo de `SalesService` con dobles (commit y rollback).
 - Docker: `Dockerfile` multi-etapa (PHP 8.2 + Apache), `compose.yaml` con MySQL 8.0, `.dockerignore` y configuración de Apache/PHP.
 - Endpoint público `GET /api/health` (200 operativo, 503 si MySQL no responde) y su prueba de humo.
 - `docs/12factor.md`: matriz 12-Factor con brechas reconocidas.
