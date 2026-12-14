@@ -107,7 +107,7 @@ paths:
       summary: Listar lotes con fecha de vencimiento dentro de 30 días
       description: Incluye lotes vencidos para que puedan retirarse y clasifica las alertas en rojo o amarillo.
       responses:
-        '200': { description: Resumen y lotes con indicador, descuento sugerido y precio }
+        '200': { description: 'Resumen y lotes con indicador, descuento sugerido y precio' }
     post:
       summary: Registrar lote para un producto publicado
       description: Reserva una parte del stock agregado del producto y registra su código y fecha de vencimiento.
@@ -245,7 +245,7 @@ paths:
     get:
       summary: Listar comprobantes (incluye subtotal e IGV 18 % desglosados del monto)
       responses:
-        '200': { description: Listado con subtotal, igv y monto (total) }
+        '200': { description: 'Listado con subtotal, igv y monto (total)' }
   /income:
     get:
       summary: Listar ingresos

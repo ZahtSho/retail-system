@@ -1,0 +1,11 @@
+# Configuración de Redocly para el lint del contrato (docs/openapi.yaml).
+# Parte de las reglas recomendadas: los errores bloquean el CI.
+# Las reglas desactivadas son deuda documentada, no un descuido: el contrato aún no define
+# operationId ni todas las respuestas 4XX por operación, y el proyecto no tiene licencia elegida.
+extends:
+  - recommended
+
+rules:
+  info-license: off
+  operation-operationId: off
+  operation-4xx-response: off
