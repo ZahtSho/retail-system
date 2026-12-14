@@ -9,18 +9,32 @@
 
 ## Cómo aplicar los scripts
 
+Hay **dos caminos, nunca los dos a la vez**:
+
+**1. Entorno nuevo (desarrollo, Docker, CI): `schema.sql` + `seed.sql`.**
+`schema.sql` ya contiene el estado final de todas las tablas, incluidos los
+cambios de las migraciones. **No se ejecutan migraciones** después.
+
 ```bash
 mysql -u root -p < schema.sql
 mysql -u root -p < seed.sql
 ```
 
-Las migraciones se aplican en orden numérico:
+> `schema.sql` empieza con `DROP TABLE IF EXISTS`: **borra los datos** de la base
+> `planet_color`. Úsalo solo en bases de desarrollo o de prueba, nunca en una
+> base con datos reales.
+
+**2. Base de datos ya existente con datos: solo `migrations/`, en orden numérico.**
+No se ejecuta `schema.sql`. Cada migración es para bases creadas antes de ese cambio:
 
 ```bash
 mysql -u root -p planet_color < migrations/001_productos_estado.sql
 mysql -u root -p planet_color < migrations/002_lotes_vencimiento.sql
 mysql -u root -p planet_color < migrations/003_correlativos_comprobantes.sql
 ```
+
+Al añadir un cambio de esquema: se actualiza `schema.sql` **y** se crea la
+siguiente migración numerada (`004_...`), para que ambos caminos terminen igual.
 
 ## Convenciones usadas
 

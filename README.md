@@ -20,7 +20,7 @@ facturación, finanzas y reportes.
 | IGV 18 % (desglose en comprobantes) | Hecho | #22 |
 | Correlativo atómico de comprobantes | Hecho | #23 |
 | Compras y proveedores | Base en `main`; ampliación pendiente | #12 |
-| Finanzas y caja | Base en `main`; ampliación pendiente | #11 |
+| Finanzas: dashboard, filtros y reportes (solo administrador) | Hecho | #11 |
 | Factura (distinta de boleta), UBL/SUNAT | Fuera de alcance | CH-004 |
 | 2FA por SMS, pasarelas de pago, modo sin conexión | Fuera de alcance | CH-004 |
 

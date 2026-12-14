@@ -33,6 +33,18 @@ crear_publicar() { # codigo precio stock [fecha_vencimiento]
 }
 
 SUF="$(date +%s)"
+echo "== Control de acceso por rol (finanzas) =="
+comprobar "finanzas sin sesión -> 401" 401 "$(estado "$BASE/api/finance/dashboard")"
+comprobar "finanzas con administrador -> 200" 200 "$(estado -b "$JAR" "$BASE/api/finance/dashboard")"
+JARV="$(mktemp)"
+curl -s -o /dev/null -c "$JARV" -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
+     -d '{"email":"vendedor@planetcolor.test","password":"admin123"}'
+comprobar "finanzas con vendedor -> 403" 403 "$(estado -b "$JARV" "$BASE/api/finance/dashboard")"
+comprobar "registrar egreso con vendedor -> 403" 403 "$(estado -b "$JARV" -X POST "$BASE/api/expenses" -H 'Content-Type: application/json' -d '{"descripcion":"x","monto":1}')"
+rm -f "$JARV"
+comprobar "rango de fechas invertido -> 400" 400 "$(estado -b "$JAR" "$BASE/api/finance/dashboard?desde=2026-12-31&hasta=2026-12-01")"
+comprobar "dashboard trae resumen con balance" "true" "$(json -b "$JAR" "$BASE/api/finance/dashboard" | jq -r '.data.resumen | has("balance_periodo")')"
+
 echo "== Productos: crear y publicar =="
 ID=$(crear_publicar "SMK-$SUF" 10 5)
 comprobar "borrador publicado tiene id" "true" "$([ -n "$ID" ] && [ "$ID" != "null" ] && echo true || echo false)"
