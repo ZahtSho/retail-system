@@ -7,6 +7,25 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-13
+
+### Added
+
+- CI: reporte de cobertura de PHPUnit (`pcov`) publicado como artefacto, y job de lint del contrato OpenAPI con Redocly que genera `api-reference.html` (`redocly.yaml`).
+- Workflow `publish-image.yml`: al crear un tag `vX.Y.Z` publica la imagen en GHCR con tag de versión y SHA, y registra el digest.
+- Dependabot semanal para Composer, GitHub Actions y Docker.
+- `Retail\Utils\Logger` (logs JSON en una línea) y `RequestContext`: cada respuesta lleva `X-Request-Id` y los errores 500 devuelven el mismo `request_id`.
+- Pruebas `EnvTest` y `LoggerTest`; la suite PHPUnit llega a 101 pruebas.
+- Documentación: `CODE_STYLE.md`, `docs/ci-cd.md` y `docs/revision-cruzada.md` (matriz de observaciones P0 a P3).
+
+### Changed
+
+- `Database::connect()` exige `DB_HOST`, `DB_NAME` y `DB_USER` (`Env::require`) y falla de forma explícita en lugar de usar `localhost`/`root`.
+- `docs/12factor.md`: los factores III, V y XI pasan a "Cumple".
+
+### Fixed
+
+- `docs/openapi.yaml`: dos descripciones con comas sin comillas rompían el lint.
 ## [0.5.0] - 2026-12-13
 
 ### Added
@@ -56,7 +75,7 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Los comprobantes son boletas internas; no se distingue factura ni se emite UBL/SUNAT (RN-005 parcial).
 - Compras (#12) y finanzas (#11) pendientes de integrar.
 
-## [0.3.0] - YYYY-MM-DD
+## [0.3.0] - 2026-12-13
 
 ### Added
 
@@ -78,7 +97,7 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 - `SalesService` valida el cajero de la sesión y hace rollback si hay una
   transacción abierta.
 
-## [0.2.1] - YYYY-MM-DD
+## [0.2.1] - 2026-12-13
 
 ### Added
 
@@ -96,7 +115,7 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Los servicios lanzan excepciones de dominio y los controladores las traducen
   a HTTP con `Response::fromException`.
 
-## [0.2.0] - YYYY-MM-DD
+## [0.2.0] - 2026-12-13
 
 ### Added
 
