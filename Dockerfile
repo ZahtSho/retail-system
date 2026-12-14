@@ -7,7 +7,7 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader --no-scripts
 
 # ---- Etapa 2: imagen de ejecución ----
-FROM php:8.2-apache
+FROM php:8.6-apache
 
 RUN docker-php-ext-install pdo_mysql \
     && a2enmod rewrite
