@@ -69,6 +69,7 @@ retail-system/
 │   │   ├── customers/
 │   │   ├── suppliers/
 │   │   ├── invoices/
+│   │   ├── inventory/         # Kardex
 │   │   ├── finance/
 │   │   └── reports/
 │   └── shared/
@@ -93,7 +94,7 @@ retail-system/
    ```
 
    Si ya tenías la base creada, aplica las migraciones pendientes en orden
-   (ver `database/README.md`); la `003` crea el contador de comprobantes.
+   (ver `database/README.md`); la `003` crea el contador de comprobantes y la `004` el Kardex.
 
 3. Servir el backend (desarrollo):
 
@@ -127,7 +128,7 @@ Estado de los 12 factores: [docs/12factor.md](docs/12factor.md).
 
 ```bash
 composer install
-php vendor/bin/phpunit                  # pruebas unitarias (62 pruebas)
+php vendor/bin/phpunit                  # pruebas unitarias (93 pruebas)
 php tests/vencimiento_service_test.php  # verificaciones de RN-001
 BASE=http://localhost:8000 bash tests/smoke/api_smoke.sh   # humo contra la API (requiere curl y jq)
 ```
