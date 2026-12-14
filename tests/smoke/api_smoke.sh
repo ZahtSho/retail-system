@@ -48,7 +48,7 @@ echo "== Vencimiento en checkout =="
 ID5=$(crear_publicar "SMK-V5-$SUF" 10 5 "$(date -d '+5 days' +%F)")
 T=$(json -b "$JAR" -X POST "$BASE/api/sales/checkout" -H 'Content-Type: application/json' -d "{\"metodo_pago\":\"Efectivo\",\"items\":[{\"producto_id\":$ID5,\"cantidad\":1}]}" | jq -r '.data.venta.total')
 comprobar "vence en 5 días: 20 % de descuento (total 8.00)" "8.00" "$(printf '%.2f' "$T")"
-IDV=$(crear_publicar "SMK-VV-$SUF" 10 5 "$(date -d '-1 day' +%F)")
+IDV=$(crear_publicar "SMK-VV-$SUF" 10 5 "$(date -d '-3 days' +%F)")
 T=$(json -b "$JAR" -X POST "$BASE/api/sales/checkout" -H 'Content-Type: application/json' -d "{\"metodo_pago\":\"Efectivo\",\"items\":[{\"producto_id\":$IDV,\"cantidad\":1}]}" | jq -r '.data.venta.total')
 comprobar "vencido: sin descuento (total 10.00)" "10.00" "$(printf '%.2f' "$T")"
 
