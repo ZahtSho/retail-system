@@ -7,11 +7,23 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- Dashboard financiero (HU-301, #11): resumen y balance del periodo, serie de ingresos y egresos por día, top de productos, alertas de stock y movimientos, con filtros por fechas y categoría y exportación CSV/PDF.
+- `FinanceServiceTest`: pruebas de los cálculos del dashboard (balance, serie por día, movimientos sin duplicar ventas) y de las validaciones de filtros y egresos.
+- Prueba de humo del control de acceso: finanzas responde 401 sin sesión, 403 al vendedor y 200 al administrador.
+
+### Changed
+
+- Los endpoints de finanzas (`/finance/*`, `/income`, `/expenses`) exigen el rol `administrador` (revisión de #11 y #12).
+- `FinanceService` usa excepciones de dominio (`ValidationException`) y recibe sus repositorios por el constructor.
+- `database/README.md` separa los dos caminos: entorno nuevo (`schema.sql` + `seed.sql`, sin migraciones) o base existente (solo migraciones), y advierte que `schema.sql` borra datos.
+- `seed.sql`: ventas, ingresos, facturas y egresos de demostración con fechas relativas para que el dashboard tenga datos.
+
 ### Known limitations
 
-- Los comprobantes son boletas internas sin IGV 18 % (RN-005 parcial; PR #10 pendiente).
-- Correlativo de comprobantes sin bloqueo de concurrencia (Issue #16).
-- Compras (PR #12) y finanzas (PR #11) pendientes de integrar.
+- Los comprobantes son boletas internas; no se distingue factura ni se emite UBL/SUNAT (RN-005 parcial).
+- Compras ampliadas y kardex (PR #12) pendientes de integrar.
 
 ## [0.4.0] - 2026-12-13
 
