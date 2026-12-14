@@ -26,7 +26,7 @@ Cada respuesta incluye el encabezado `X-Request-Id`.
 ## Hallazgos
 
 - **Control de acceso:** coincide con el contrato. 401 sin sesión, 200 al administrador y 403 al vendedor en finanzas y Kardex.
-- **Zona horaria:** `created_at` y las fechas del Kardex salen en UTC (por ejemplo `2026-12-14 00:57:42`), mientras la aplicación usa America/Lima (`20:57-05:00`). Por la noche las fechas pueden verse un día adelantadas. Es la misma causa del fallo que tuvo la prueba de humo en el CI (PR #24). Corrección pendiente: fijar la zona horaria de MySQL y de la aplicación en el mismo valor.
+- **Zona horaria:** `created_at` y las fechas del Kardex salen en UTC (por ejemplo `2026-12-14 00:57:42`), mientras la aplicación usa America/Lima (`20:57-05:00`). Por la noche las fechas pueden verse un día adelantadas. Es la misma causa del fallo que tuvo la prueba de humo en el CI (PR #24). Corrección pendiente: fijar la zona horaria de MySQL y de la aplicación en el mismo valor (Issue #35).
 - Los caracteres como `Ã©` que se ven en la consola de PowerShell son la forma en que se muestra el UTF-8; los datos no están dañados.
 
 ## Cómo repetirlo
