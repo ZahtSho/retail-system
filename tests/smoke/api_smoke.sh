@@ -64,6 +64,28 @@ IDV=$(crear_publicar "SMK-VV-$SUF" 10 5 "$(date -d '-3 days' +%F)")
 T=$(json -b "$JAR" -X POST "$BASE/api/sales/checkout" -H 'Content-Type: application/json' -d "{\"metodo_pago\":\"Efectivo\",\"items\":[{\"producto_id\":$IDV,\"cantidad\":1}]}" | jq -r '.data.venta.total')
 comprobar "vencido: sin descuento (total 10.00)" "10.00" "$(printf '%.2f' "$T")"
 
+echo "== Compras y Kardex (RF-1.11, RF-2.4) =="
+IDK=$(crear_publicar "SMK-K-$SUF" 10 4)
+comprobar "compra de 6 unidades -> 201" 201 "$(estado -b "$JAR" -X POST "$BASE/api/purchases" -H 'Content-Type: application/json' -d "{\"proveedor_id\":1,\"comprobante\":\"F001-$SUF\",\"items\":[{\"producto_id\":$IDK,\"cantidad\":6,\"precio_unitario\":7}]}")"
+comprobar "la compra sube el stock a 10" 10 "$(json -b "$JAR" "$BASE/api/products/$IDK" | jq -r '.data.stock')"
+comprobar "kardex: entrada de compra registrada" 1 "$(json -b "$JAR" "$BASE/api/inventory/movements?producto_id=$IDK&tipo=entrada" | jq -r '.data | length')"
+comprobar "compra sin proveedor -> 400" 400 "$(estado -b "$JAR" -X POST "$BASE/api/purchases" -H 'Content-Type: application/json' -d "{\"items\":[{\"producto_id\":$IDK,\"cantidad\":1}]}")"
+comprobar "venta de 3 unidades -> 201" 201 "$(estado -b "$JAR" -X POST "$BASE/api/sales/checkout" -H 'Content-Type: application/json' -d "{\"metodo_pago\":\"Efectivo\",\"items\":[{\"producto_id\":$IDK,\"cantidad\":3}]}")"
+comprobar "kardex: salida de venta registrada" 1 "$(json -b "$JAR" "$BASE/api/inventory/movements?producto_id=$IDK&tipo=salida" | jq -r '.data | length')"
+comprobar "kardex: stock nuevo de la salida es 7" 7 "$(json -b "$JAR" "$BASE/api/inventory/movements?producto_id=$IDK&tipo=salida" | jq -r '.data[0].stock_nuevo')"
+comprobar "kardex: tipo no válido -> 400" 400 "$(estado -b "$JAR" "$BASE/api/inventory/movements?tipo=robo")"
+JARV2="$(mktemp)"
+curl -s -o /dev/null -c "$JARV2" -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
+     -d '{"email":"vendedor@planetcolor.test","password":"admin123"}'
+comprobar "kardex con vendedor -> 403" 403 "$(estado -b "$JARV2" "$BASE/api/inventory/movements")"
+comprobar "registrar compra con vendedor -> 403" 403 "$(estado -b "$JARV2" -X POST "$BASE/api/purchases" -H 'Content-Type: application/json' -d '{"proveedor_id":1,"items":[]}')"
+rm -f "$JARV2"
+JARR="$(mktemp)"
+curl -s -o /dev/null -c "$JARR" -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
+     -d '{"email":"repositor@planetcolor.test","password":"admin123"}'
+comprobar "kardex con repositor -> 200" 200 "$(estado -b "$JARR" "$BASE/api/inventory/movements")"
+rm -f "$JARR"
+
 echo "== Correlativo de comprobantes (TK-205): ventas simultáneas =="
 # Cada cajero usa su propia sesión: PHP bloquea el archivo de sesión y serializaría
 # las peticiones que comparten cookie, ocultando la condición de carrera.

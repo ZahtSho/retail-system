@@ -12,6 +12,7 @@ use Retail\Exceptions\NotFoundException;
 use Retail\Exceptions\UnauthorizedException;
 use Retail\Exceptions\ValidationException;
 use Retail\Repositories\IncomeRepository;
+use Retail\Repositories\InventoryMovementRepository;
 use Retail\Repositories\ProductRepository;
 use Retail\Repositories\SalesRepository;
 use Retail\Services\InvoiceService;
@@ -28,6 +29,7 @@ final class SalesServiceTest extends TestCase
     private MockObject&SalesRepository $ventas;
     private MockObject&IncomeRepository $ingresos;
     private MockObject&InvoiceService $facturas;
+    private MockObject&InventoryMovementRepository $movimientos;
 
     protected function setUp(): void
     {
@@ -36,13 +38,14 @@ final class SalesServiceTest extends TestCase
         $this->ventas = $this->createMock(SalesRepository::class);
         $this->ingresos = $this->createMock(IncomeRepository::class);
         $this->facturas = $this->createMock(InvoiceService::class);
+        $this->movimientos = $this->createMock(InventoryMovementRepository::class);
 
         $this->productos->method('getPdo')->willReturn($this->pdo);
     }
 
     private function servicio(): SalesService
     {
-        return new SalesService($this->ventas, $this->productos, $this->ingresos, $this->facturas);
+        return new SalesService($this->ventas, $this->productos, $this->ingresos, $this->facturas, $this->movimientos);
     }
 
     private function disponible(float $precio, int $cantidad, ?string $vencimiento = null): array
@@ -53,6 +56,7 @@ final class SalesServiceTest extends TestCase
             'cantidad'          => $cantidad,
             'precio_unitario'   => $precio,
             'fecha_vencimiento' => $vencimiento,
+            'stock'             => 10,
         ]];
     }
 
@@ -73,6 +77,41 @@ final class SalesServiceTest extends TestCase
 
         $this->assertSame(7, $resultado['venta']['id']);
         $this->assertSame('B001-00001', $resultado['factura']['numero']);
+    }
+
+    public function testRegistraUnaSalidaEnElKardexPorCadaLinea(): void
+    {
+        $this->productos->method('verificarDisponibilidad')->willReturn($this->disponible(10.0, 2));
+        $this->ventas->method('create')->willReturn(7);
+        $this->ventas->method('findById')->willReturn(['id' => 7, 'total' => 20.0]);
+        $this->facturas->method('generar')->willReturn([]);
+
+        $this->movimientos->expects($this->once())->method('registrar')
+            ->with($this->callback(fn(array $m): bool =>
+                $m['tipo'] === 'salida'
+                && $m['origen'] === 'venta'
+                && $m['cantidad'] === -2
+                && $m['stock_anterior'] === 10
+                && $m['stock_nuevo'] === 8
+                && $m['referencia_id'] === 7
+                && $m['usuario_id'] === 3
+            ));
+
+        $this->servicio()->checkout([['producto_id' => 1, 'cantidad' => 2]], 'Efectivo', 3);
+    }
+
+    public function testSiFallaElKardexSeRevierteLaVenta(): void
+    {
+        $this->productos->method('verificarDisponibilidad')->willReturn($this->disponible(10.0, 2));
+        $this->ventas->method('create')->willReturn(7);
+        $this->movimientos->method('registrar')->willThrowException(new RuntimeException('fallo de kardex'));
+
+        $this->pdo->method('inTransaction')->willReturn(true);
+        $this->pdo->expects($this->once())->method('rollBack');
+        $this->pdo->expects($this->never())->method('commit');
+
+        $this->expectException(RuntimeException::class);
+        $this->servicio()->checkout([['producto_id' => 1, 'cantidad' => 2]], 'Efectivo', 3);
     }
 
     public function testAplicaElDescuentoPorVencimientoAlTotalDeLaVenta(): void

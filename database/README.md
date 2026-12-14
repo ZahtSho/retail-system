@@ -31,6 +31,7 @@ No se ejecuta `schema.sql`. Cada migración es para bases creadas antes de ese c
 mysql -u root -p planet_color < migrations/001_productos_estado.sql
 mysql -u root -p planet_color < migrations/002_lotes_vencimiento.sql
 mysql -u root -p planet_color < migrations/003_correlativos_comprobantes.sql
+mysql -u root -p planet_color < migrations/004_kardex_compras.sql
 ```
 
 Al añadir un cambio de esquema: se actualiza `schema.sql` **y** se crea la

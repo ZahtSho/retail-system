@@ -19,7 +19,8 @@ facturación, finanzas y reportes.
 | Inventario con vencimiento y lotes (RN-001) | Hecho | #14 |
 | IGV 18 % (desglose en comprobantes) | Hecho | #22 |
 | Correlativo atómico de comprobantes | Hecho | #23 |
-| Compras y proveedores | Base en `main`; ampliación pendiente | #12 |
+| Compras a proveedores (stock, egreso y comprobante) | Hecho | #12 |
+| Kardex de inventario (entradas y salidas) | Hecho | #12 |
 | Finanzas: dashboard, filtros y reportes (solo administrador) | Hecho | #11 |
 | Factura (distinta de boleta), UBL/SUNAT | Fuera de alcance | CH-004 |
 | 2FA por SMS, pasarelas de pago, modo sin conexión | Fuera de alcance | CH-004 |
@@ -68,6 +69,7 @@ retail-system/
 │   │   ├── customers/
 │   │   ├── suppliers/
 │   │   ├── invoices/
+│   │   ├── inventory/         # Kardex
 │   │   ├── finance/
 │   │   └── reports/
 │   └── shared/
@@ -92,7 +94,7 @@ retail-system/
    ```
 
    Si ya tenías la base creada, aplica las migraciones pendientes en orden
-   (ver `database/README.md`); la `003` crea el contador de comprobantes.
+   (ver `database/README.md`); la `003` crea el contador de comprobantes y la `004` el Kardex.
 
 3. Servir el backend (desarrollo):
 
@@ -126,7 +128,7 @@ Estado de los 12 factores: [docs/12factor.md](docs/12factor.md).
 
 ```bash
 composer install
-php vendor/bin/phpunit                  # pruebas unitarias (62 pruebas)
+php vendor/bin/phpunit                  # pruebas unitarias (93 pruebas)
 php tests/vencimiento_service_test.php  # verificaciones de RN-001
 BASE=http://localhost:8000 bash tests/smoke/api_smoke.sh   # humo contra la API (requiere curl y jq)
 ```

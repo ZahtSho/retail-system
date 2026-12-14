@@ -9,12 +9,17 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Added
 
+- Kardex de inventario (RF-1.11): tabla `movimientos_inventario`; las ventas registran una salida por línea y las compras una entrada, dentro de la misma transacción que cambia el stock. Consulta en `GET /api/inventory/movements` (filtros por producto, tipo, origen y fechas) y pantalla Kardex. `Retail\Rules\KardexRules` calcula los movimientos (ADR-003).
+- Registro de compras a proveedores (RF-2.4, #12 reescrito sobre `main`): `POST /api/purchases` suma stock, deja la entrada en el Kardex y genera el egreso de caja con su comprobante.
+- Migración `database/migrations/004_kardex_compras.sql`.
+- Pruebas `KardexRulesTest`, `InventoryServiceTest` y `PurchaseServiceTest`, y comprobaciones de compras, Kardex y roles en la prueba de humo.
 - Dashboard financiero (HU-301, #11): resumen y balance del periodo, serie de ingresos y egresos por día, top de productos, alertas de stock y movimientos, con filtros por fechas y categoría y exportación CSV/PDF.
 - `FinanceServiceTest`: pruebas de los cálculos del dashboard (balance, serie por día, movimientos sin duplicar ventas) y de las validaciones de filtros y egresos.
 - Prueba de humo del control de acceso: finanzas responde 401 sin sesión, 403 al vendedor y 200 al administrador.
 
 ### Changed
 
+- Compras y Kardex solo para `administrador` y `repositor`; finanzas solo para `administrador`.
 - Los endpoints de finanzas (`/finance/*`, `/income`, `/expenses`) exigen el rol `administrador` (revisión de #11 y #12).
 - `FinanceService` usa excepciones de dominio (`ValidationException`) y recibe sus repositorios por el constructor.
 - `database/README.md` separa los dos caminos: entorno nuevo (`schema.sql` + `seed.sql`, sin migraciones) o base existente (solo migraciones), y advierte que `schema.sql` borra datos.
@@ -23,7 +28,8 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 ### Known limitations
 
 - Los comprobantes son boletas internas; no se distingue factura ni se emite UBL/SUNAT (RN-005 parcial).
-- Compras ampliadas y kardex (PR #12) pendientes de integrar.
+- Lo comprado entra como stock sin lote: no se registra fecha de vencimiento al comprar, así que un producto perecible comprado no genera alertas de vencimiento hasta cargar su lote.
+- Los ajustes manuales de stock y el inventario inicial no generan movimiento en el Kardex todavía.
 
 ## [0.4.0] - 2026-12-13
 

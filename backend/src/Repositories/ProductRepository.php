@@ -256,6 +256,51 @@ class ProductRepository
         }
     }
 
+    /** Producto activo bloqueado para una operación de compra (evita carreras de stock). */
+    public function findParaCompra(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT id, nombre, stock, precio
+             FROM productos
+             WHERE id = :id AND activo = 1
+             LIMIT 1 FOR UPDATE"
+        );
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    /**
+     * Suma stock al producto y devuelve los valores antes y después para el Kardex.
+     * No toca los lotes: lo comprado entra como stock sin lote (ver docs/adr/003).
+     */
+    public function incrementarStock(int $id, int $cantidad): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT stock FROM productos WHERE id = :id AND activo = 1 LIMIT 1 FOR UPDATE"
+        );
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            throw new NotFoundException("Producto no encontrado (id {$id})");
+        }
+
+        $anterior = (int) $row['stock'];
+        $nuevo = $anterior + $cantidad;
+        if ($nuevo < 0) {
+            throw new ValidationException('El stock resultante no puede ser negativo');
+        }
+
+        $update = $this->pdo->prepare("UPDATE productos SET stock = :stock WHERE id = :id");
+        $update->execute([':stock' => $nuevo, ':id' => $id]);
+
+        return [
+            'producto_id'    => $id,
+            'stock_anterior' => $anterior,
+            'stock_nuevo'    => $nuevo,
+        ];
+    }
+
     public function resumenInventario(): array
     {
         $sql = "SELECT

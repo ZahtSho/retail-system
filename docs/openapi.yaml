@@ -189,9 +189,58 @@ paths:
         '201': { description: Venta y factura }
   /purchases:
     get:
-      summary: Listar compras
+      summary: Listar compras (administrador y repositor)
       responses:
         '200': { description: Listado }
+        '403': { description: Rol sin permiso }
+    post:
+      summary: Registrar compra (suma stock, deja entrada en el Kardex y genera el egreso)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [proveedor_id, items]
+              properties:
+                proveedor_id: { type: integer }
+                comprobante: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [producto_id, cantidad]
+                    properties:
+                      producto_id: { type: integer }
+                      cantidad: { type: integer, minimum: 1 }
+                      precio_unitario: { type: number, minimum: 0 }
+      responses:
+        '201': { description: Compra registrada y stock actualizado }
+        '400': { description: Datos no válidos }
+        '403': { description: Rol sin permiso }
+        '404': { description: Producto no encontrado }
+  /purchases/{id}:
+    get:
+      summary: Detalle de una compra
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Compra con sus líneas }
+        '404': { description: Compra no encontrada }
+  /inventory/movements:
+    get:
+      summary: Kardex de inventario (administrador y repositor)
+      parameters:
+        - { name: producto_id, in: query, schema: { type: integer } }
+        - { name: tipo, in: query, schema: { type: string, enum: [entrada, salida, ajuste] } }
+        - { name: origen, in: query, schema: { type: string, enum: [compra, venta, ajuste, inventario_inicial, devolucion] } }
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+        - { name: limite, in: query, schema: { type: integer, maximum: 2000 } }
+      responses:
+        '200': { description: Movimientos con stock anterior y nuevo }
+        '400': { description: Filtro no válido }
+        '403': { description: Rol sin permiso }
   /invoices:
     get:
       summary: Listar comprobantes (incluye subtotal e IGV 18 % desglosados del monto)
