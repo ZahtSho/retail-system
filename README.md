@@ -8,7 +8,7 @@ facturación, finanzas y reportes.
 - **Frontend:** HTML5 + CSS3 + JavaScript vanilla (módulos ES), sin frameworks.
 - **Base de datos:** MySQL (scripts versionados en `database/`).
 
-## Estado del proyecto (v0.5.1)
+## Estado del proyecto (v0.5.2)
 
 | Módulo | Estado | Referencia |
 |---|---|---|
@@ -128,7 +128,7 @@ Estado de los 12 factores: [docs/12factor.md](docs/12factor.md).
 
 ```bash
 composer install
-php vendor/bin/phpunit                  # pruebas unitarias (101 pruebas)
+php vendor/bin/phpunit                  # pruebas unitarias (104 pruebas)
 php tests/vencimiento_service_test.php  # verificaciones de RN-001
 BASE=http://localhost:8000 bash tests/smoke/api_smoke.sh   # humo contra la API (requiere curl y jq)
 ```
