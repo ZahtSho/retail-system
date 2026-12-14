@@ -7,6 +7,8 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 
 - Kardex de inventario (RF-1.11): tabla `movimientos_inventario`; las ventas registran una salida por línea y las compras una entrada, dentro de la misma transacción que cambia el stock. Consulta en `GET /api/inventory/movements` (filtros por producto, tipo, origen y fechas) y pantalla Kardex. `Retail\Rules\KardexRules` calcula los movimientos (ADR-003).
@@ -85,4 +87,42 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
   servicios ya no usan números HTTP (#21).
 - `Retail\Rules\CheckoutRules`: reglas puras del checkout (método de pago,
   carrito, stock, descuento por vencimiento y total) (#21).
-- Pruebas unitarias de las reglas, de las
+- Pruebas unitarias de las reglas y de las excepciones de dominio (PHPUnit en CI).
+- Docker: `Dockerfile`, `compose.yaml` y endpoint `GET /api/health` para
+  levantar la aplicación y MySQL con un solo comando (#18).
+
+### Changed
+
+- Los servicios lanzan excepciones de dominio y los controladores las traducen
+  a HTTP con `Response::fromException`.
+
+## [0.2.0] - YYYY-MM-DD
+
+### Added
+
+- Arquitectura modular en capas (`Routes → Controllers → Services →
+  Repositories`) con autoload PSR-4 mediante `composer.json` y
+  `backend/autoload.php` (#8).
+- Sesión y autenticación con control de acceso por rol (#8).
+- Archivo `.env.example` y `.gitignore`.
+- Estructura de repositorio: `.github/` (plantillas de issues, PR, CODEOWNERS y
+  workflow de CI), `.editorconfig`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+  `SECURITY.md` y `CHANGELOG.md`.
+- Workflow de GitHub Actions para validar sintaxis PHP y JavaScript.
+
+### Changed
+
+- Backend reorganizado en `backend/src/` con namespaces `Retail\`.
+- Frontend reorganizado por funcionalidad en `frontend/features/<modulo>/`.
+- Código compartido del frontend movido a `frontend/shared/`.
+- Configuración y middleware convertidos en clases (`Env`, `AuthMiddleware`,
+  `CorsMiddleware`).
+- README, `docs/architecture.md`, `database/README.md` y `.clinerules`
+  actualizados a la nueva estructura.
+
+### Removed
+
+- `backend/config.php` (conexión `mysqli` legacy).
+- `backend/middleware/validate.middleware.php` (sin uso).
+- `database/retail.sql` (esquema legacy sustituido por `schema.sql`).
+- Imágenes duplicadas en `frontend/assets/images/`.
