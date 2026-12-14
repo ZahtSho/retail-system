@@ -36,4 +36,14 @@ class Env
         $val = $_ENV[$key] ?? getenv($key);
         return ($val !== false && $val !== null) ? $val : $default;
     }
+
+    /** Variable obligatoria: falla al arrancar en lugar de usar un valor por defecto inseguro (12-Factor III). */
+    public static function require(string $key): string
+    {
+        $valor = self::get($key);
+        if ($valor === null || $valor === '') {
+            throw new \RuntimeException("Falta la variable de entorno obligatoria {$key}");
+        }
+        return (string) $valor;
+    }
 }

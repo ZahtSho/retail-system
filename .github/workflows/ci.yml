@@ -60,9 +60,35 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          coverage: none
+          coverage: pcov   # extensión que mide la cobertura de líneas
       - run: composer install --no-interaction --prefer-dist
-      - run: vendor/bin/phpunit
+      - name: PHPUnit con reporte de cobertura
+        run: vendor/bin/phpunit --coverage-text --coverage-clover coverage.xml | tee coverage.txt
+      - name: Publicar el reporte de cobertura (artefacto)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-phpunit
+          path: |
+            coverage.txt
+            coverage.xml
+
+  openapi:
+    name: Contrato OpenAPI (lint + documentación)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Lint del contrato con Redocly
+        run: npx --yes @redocly/cli@1 lint docs/openapi.yaml
+      - name: Generar la documentación HTML
+        run: npx --yes @redocly/cli@1 build-docs docs/openapi.yaml -o api-reference.html
+      - name: Publicar la documentación (artefacto)
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-reference
+          path: api-reference.html
 
   docker:
     name: Docker (compose + salud + humo)

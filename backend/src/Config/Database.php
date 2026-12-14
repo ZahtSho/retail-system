@@ -4,6 +4,7 @@ namespace Retail\Config;
 
 use PDO;
 use PDOException;
+use Retail\Utils\Logger;
 
 /**
  * Única conexión PDO a MySQL (consultas preparadas).
@@ -13,13 +14,14 @@ class Database
 {
     private static ?PDO $conexion = null;
 
-    /** Crea una conexión nueva. Lanza PDOException si MySQL no está disponible. */
+    /** Crea una conexión nueva. Lanza RuntimeException si falta configuración y PDOException si MySQL no está disponible. */
     public static function connect(): PDO
     {
-        $host = Env::get('DB_HOST', 'localhost');
-        $name = Env::get('DB_NAME', 'planet_color');
-        $user = Env::get('DB_USER', 'root');
-        $pass = Env::get('DB_PASS', '');
+        // Sin valores por defecto: si falta la configuración, la aplicación falla de forma explícita.
+        $host = Env::require('DB_HOST');
+        $name = Env::require('DB_NAME');
+        $user = Env::require('DB_USER');
+        $pass = (string) Env::get('DB_PASS', '');
         $charset = Env::get('DB_CHARSET', 'utf8mb4');
 
         $dsn = "mysql:host={$host};dbname={$name};charset={$charset}";
@@ -41,8 +43,8 @@ class Database
 
         try {
             self::$conexion = self::connect();
-        } catch (PDOException $e) {
-            error_log('[Database] ' . $e->getMessage());
+        } catch (PDOException | \RuntimeException $e) {
+            Logger::error('Fallo al conectar con la base de datos', ['exception' => get_class($e), 'detail' => $e->getMessage()]);
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([

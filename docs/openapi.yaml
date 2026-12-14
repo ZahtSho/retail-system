@@ -1,10 +1,10 @@
-openapi: 3.1.2
+openapi: 3.1.0
 info:
   title: Planet Color API
   description: >
     API REST del Sistema Web de Gestión "Planet Color".
     Autenticación por sesión PHP (cookie httpOnly PHPSESSID).
-  version: 0.2.0
+  version: 0.5.0
 servers:
   - url: http://localhost/Ing-Soft/retail-system/backend/public/index.php/api
     description: Apache/XAMPP
@@ -107,7 +107,7 @@ paths:
       summary: Listar lotes con fecha de vencimiento dentro de 30 días
       description: Incluye lotes vencidos para que puedan retirarse y clasifica las alertas en rojo o amarillo.
       responses:
-        '200': { description: Resumen y lotes con indicador, descuento sugerido y precio }
+        '200': { description: 'Resumen y lotes con indicador, descuento sugerido y precio' }
     post:
       summary: Registrar lote para un producto publicado
       description: Reserva una parte del stock agregado del producto y registra su código y fecha de vencimiento.
@@ -245,7 +245,7 @@ paths:
     get:
       summary: Listar comprobantes (incluye subtotal e IGV 18 % desglosados del monto)
       responses:
-        '200': { description: Listado con subtotal, igv y monto (total) }
+        '200': { description: 'Listado con subtotal, igv y monto (total)' }
   /income:
     get:
       summary: Listar ingresos

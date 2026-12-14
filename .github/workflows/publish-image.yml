@@ -1,0 +1,60 @@
+# Publica la imagen Docker en GitHub Container Registry (GHCR).
+# Solo se ejecuta al crear un tag de versión (vX.Y.Z): nunca desde un Pull Request.
+name: Publicar imagen
+
+on:
+  push:
+    tags: ['v*.*.*']          # evento autorizado: tag de versión creado sobre main
+
+# Sin permisos por defecto; cada job pide solo lo que necesita (mínimo privilegio).
+permissions: {}
+
+jobs:
+  publicar:
+    name: Construir y publicar en GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read          # leer el código
+      packages: write         # escribir en GHCR con el GITHUB_TOKEN (no hay secretos propios)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Iniciar sesión en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Calcular tags (versión y SHA del commit)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha
+
+      - name: Construir y publicar
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Registrar el digest de la imagen
+        run: |
+          echo "Imagen: ghcr.io/${{ github.repository }}"
+          echo "Digest: ${{ steps.build.outputs.digest }}"
+          echo "Commit: ${{ github.sha }}"
+          {
+            echo "### Imagen publicada"
+            echo "- Tags: \`${{ steps.meta.outputs.tags }}\`"
+            echo "- Digest: \`${{ steps.build.outputs.digest }}\`"
+            echo "- Commit: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

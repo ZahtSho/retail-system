@@ -3,6 +3,7 @@
 namespace Retail\Controllers;
 
 use Retail\Config\Database;
+use Retail\Utils\Logger;
 use Retail\Utils\Response;
 use Throwable;
 
@@ -39,7 +40,7 @@ class HealthController
             Database::connect()->query('SELECT 1');
             return true;
         } catch (Throwable $e) {
-            error_log('[health] ' . get_class($e) . ': ' . $e->getMessage());
+            Logger::error('Health: base de datos no disponible', ['exception' => get_class($e), 'detail' => $e->getMessage()]);
             return false;
         }
     }
