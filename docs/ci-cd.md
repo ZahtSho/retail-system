@@ -34,7 +34,7 @@ Tras publicar una versión, anotar aquí el digest real de la imagen:
 
 | Versión | Commit | Digest |
 |---|---|---|
-| v0.5.0 | *(completar tras la ejecución de `publish-image.yml`)* | *(completar)* |
+| v0.5.1 | *(completar tras la ejecución de `publish-image.yml`)* | *(completar)* |
 
 ## Fallos encontrados y correcciones (real)
 
