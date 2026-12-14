@@ -8,7 +8,7 @@ facturación, finanzas y reportes.
 - **Frontend:** HTML5 + CSS3 + JavaScript vanilla (módulos ES), sin frameworks.
 - **Base de datos:** MySQL (scripts versionados en `database/`).
 
-## Estado del proyecto (v0.4.0)
+## Estado del proyecto (v0.5.0)
 
 | Módulo | Estado | Referencia |
 |---|---|---|
