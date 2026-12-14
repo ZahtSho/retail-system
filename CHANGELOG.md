@@ -7,6 +7,20 @@ y el versionado sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-13
+
+### Fixed
+
+- Zona horaria (Issue #35): la sesión de MySQL usa el mismo desfase que PHP (`Database::comandoZonaHoraria`). Antes, `NOW()` y las columnas `TIMESTAMP` se guardaban en UTC mientras la aplicación usaba America/Lima, y los movimientos del Kardex hechos por la noche aparecían con la fecha del día siguiente. Los registros anteriores no se modifican.
+
+### Added
+
+- `DatabaseTimezoneTest`: pruebas del comando de zona horaria; la suite PHPUnit llega a 104 pruebas.
+- `docs/pruebas-api.md`: matriz de solicitudes y respuestas reales de la API y brechas encontradas.
+
+### Changed
+
+- `docs/12factor.md`: el factor IX registra la prueba de base detenida (503 sin texto SQL y recuperación a los 25 s) y se documenta la brecha del contenedor sin usuario root.
 ## [0.5.1] - 2026-12-13
 
 ### Added
