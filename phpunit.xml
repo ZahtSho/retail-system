@@ -5,4 +5,9 @@
             <directory>tests/Unit</directory>
         </testsuite>
     </testsuites>
+    <source>
+        <include>
+            <directory>backend/src</directory>
+        </include>
+    </source>
 </phpunit>

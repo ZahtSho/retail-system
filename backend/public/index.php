@@ -6,11 +6,15 @@
 use Retail\Config\Env;
 use Retail\Middleware\AuthMiddleware;
 use Retail\Middleware\CorsMiddleware;
+use Retail\Utils\RequestContext;
 use Retail\Utils\Response;
 
 require_once __DIR__ . '/../autoload.php';
 
 Env::load(__DIR__ . '/../../.env');
+
+// Cada respuesta lleva su X-Request-Id; los logs de error usan el mismo valor.
+header('X-Request-Id: ' . RequestContext::id());
 
 // El chequeo de salud no necesita sesión: evita crear un archivo de sesión por cada sondeo.
 $esHealth = str_ends_with(rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/'), '/api/health');

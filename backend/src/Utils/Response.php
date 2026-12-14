@@ -53,8 +53,13 @@ class Response
         // (PDOException, fallos internos) se registra y se responde de forma genérica.
         $esControlado = !($e instanceof \PDOException) && $code >= 400 && $code < 500;
         if (!$esControlado) {
-            error_log(sprintf('[%s] %s en %s:%d', get_class($e), $e->getMessage(), $e->getFile(), $e->getLine()));
-            self::error('Error interno del servidor', 500);
+            Logger::error('Error interno', [
+                'exception' => get_class($e),
+                'detail'    => $e->getMessage(),
+                'file'      => $e->getFile() . ':' . $e->getLine(),
+            ]);
+            // El request_id permite al usuario reportar el error y al equipo encontrarlo en los logs.
+            self::error('Error interno del servidor', 500, ['request_id' => RequestContext::id()]);
         }
 
         self::error($e->getMessage() ?: 'Error en la operación', $code);
