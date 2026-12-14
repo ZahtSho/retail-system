@@ -29,6 +29,24 @@ class ExpenseRepository
         return array_map(fn($row) => (new Egreso($row))->toArray(), $stmt->fetchAll());
     }
 
+    /** Egreso generado automáticamente al registrar una compra a proveedor. */
+    public function registrarCompra(float $monto, int $usuarioId, int $compraId, string $proveedor, ?string $comprobante = null): int
+    {
+        $sql = "INSERT INTO egresos
+                    (fecha, descripcion, monto, motivo, comprobante, compra_id, usuario_id)
+                VALUES
+                    (NOW(), :descripcion, :monto, 'Compra', :comprobante, :compra_id, :usuario_id)";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':descripcion' => "Compra a proveedor: {$proveedor}",
+            ':monto'       => $monto,
+            ':comprobante' => $comprobante,
+            ':compra_id'   => $compraId,
+            ':usuario_id'  => $usuarioId,
+        ]);
+        return (int) $this->pdo->lastInsertId();
+    }
+
     public function findById(int $id): ?array
     {
         $stmt = $this->pdo->prepare("SELECT * FROM egresos WHERE id = :id LIMIT 1");

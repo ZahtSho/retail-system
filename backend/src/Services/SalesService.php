@@ -5,9 +5,11 @@ namespace Retail\Services;
 use Retail\Exceptions\NotFoundException;
 use Retail\Exceptions\UnauthorizedException;
 use Retail\Repositories\IncomeRepository;
+use Retail\Repositories\InventoryMovementRepository;
 use Retail\Repositories\ProductRepository;
 use Retail\Repositories\SalesRepository;
 use Retail\Rules\CheckoutRules;
+use Retail\Rules\KardexRules;
 use Throwable;
 
 class SalesService
@@ -16,6 +18,7 @@ class SalesService
     private ProductRepository $productos;
     private IncomeRepository $ingresos;
     private InvoiceService $facturas;
+    private InventoryMovementRepository $movimientos;
 
     /**
      * Las dependencias son opcionales para no romper a los controladores existentes;
@@ -25,12 +28,14 @@ class SalesService
         ?SalesRepository $ventas = null,
         ?ProductRepository $productos = null,
         ?IncomeRepository $ingresos = null,
-        ?InvoiceService $facturas = null
+        ?InvoiceService $facturas = null,
+        ?InventoryMovementRepository $movimientos = null
     ) {
         $this->ventas = $ventas ?? new SalesRepository();
         $this->productos = $productos ?? new ProductRepository();
         $this->ingresos = $ingresos ?? new IncomeRepository();
         $this->facturas = $facturas ?? new InvoiceService();
+        $this->movimientos = $movimientos ?? new InventoryMovementRepository();
     }
 
     public function listar(): array
@@ -69,6 +74,10 @@ class SalesService
             ], $lineas);
 
             $this->productos->descontarStock($lineas);
+            // Kardex (RF-1.11): una salida por línea, en la misma transacción que la venta.
+            foreach (KardexRules::salidasDeVenta($lineas, $usuarioId, $ventaId) as $movimiento) {
+                $this->movimientos->registrar($movimiento);
+            }
             $this->ingresos->registrar($total, $metodoPago, $usuarioId, $ventaId);
 
             $venta = $this->ventas->findById($ventaId);
