@@ -65,7 +65,7 @@ jobs:
       - name: PHPUnit con reporte de cobertura
         run: vendor/bin/phpunit --coverage-text --coverage-clover coverage.xml | tee coverage.txt
       - name: Publicar el reporte de cobertura (artefacto)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cobertura-phpunit
           path: |
@@ -85,7 +85,7 @@ jobs:
       - name: Generar la documentación HTML
         run: npx --yes @redocly/cli@1 build-docs docs/openapi.yaml -o api-reference.html
       - name: Publicar la documentación (artefacto)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: api-reference
           path: api-reference.html
